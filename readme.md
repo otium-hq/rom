@@ -33,8 +33,8 @@ ENV=beta uv run poe integration  # boot it in the emulator
 
 ## CI
 
-`check -> kernel -> rom -> boot-test -> release -> mirror`, build stages on `main` only, one pipeline
-at a time. Release publishes the image and kernel as GitLab generic packages.
+Every push: `check -> mirror` (a few minutes). Nightly at 02:00 or on demand (Run pipeline on
+`main`): `check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror`, one at a time. Release publishes the image and kernel as GitLab generic packages.
 
 ## Not yet
 

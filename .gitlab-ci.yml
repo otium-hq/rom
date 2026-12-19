@@ -1,4 +1,4 @@
-# check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror
+# push: check -> mirror. nightly or on demand: check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror
 # Every job after check runs on the build host's shell runner and hands off through
 # cfg.yml's rom.dir there, so no job uploads multi-GB artifacts between stages.
 stages:
@@ -14,11 +14,13 @@ stages:
 variables:
   ENV: beta
 
-# Reason: one build host, one build at a time; a second pipeline waits instead of fighting for RAM
+# Reason: one build host, one build at a time; a second pipeline waits instead of fighting for RAM.
+# The full build runs nightly (schedule) or on demand (Run pipeline); pushes get checks only,
+# so feedback stays under a few minutes (DORA's CI bar)
 .build-host:
   resource_group: build-host
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE =~ /^(schedule|web|api)$/
 
 checks:
   stage: check
