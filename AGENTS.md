@@ -116,6 +116,8 @@ Keep a test only if both hold:
 
 Speed sets the schedule: a suite that runs in 5 min or less runs on every push; anything longer runs nightly.
 
+`conftest.py` holds only fixtures that 2+ test files share; a fixture one file uses lives in that file.
+
 When engaging in TDD:
 1. Think about one useful happy path assert.
 2. Write the failing test.
