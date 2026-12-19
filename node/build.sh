@@ -62,5 +62,9 @@ cp /recipe/Android.bp /out/Android.bp
 bin="/src/$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 "$bin/llvm-strip" /out/bin/node
 # fail fast if the binary would still need a library Android doesn't have
-! "$bin/llvm-readelf" -d /out/bin/node | grep -q "libc++_shared"
+# Reason: `!` skips errexit, and grep -q in a pipe can make readelf die of SIGPIPE; so test a file
+if grep -q "libc++_shared" < <("$bin/llvm-readelf" -d /out/bin/node); then
+  echo "node needs libc++_shared, which Android doesn't ship" >&2
+  exit 1
+fi
 chown -R "$HOST_UID" /out

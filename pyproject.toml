@@ -28,6 +28,7 @@ dev = [
     "ty>=0.0.18",
     "types-pyyaml>=6.0",
     "testcontainers>=4.9.0",
+    "shellcheck-py>=0.12.0.1",
 ]
 
 [tool.poe.tasks]
@@ -38,7 +39,8 @@ typecheck = "ty check"
 audit-src = "bandit -r src/* -s B101,B404,B603"
 audit-packages = "pip-audit"
 security = ["audit-src", "audit-packages"]
-checks = ["depcheck", "format", "lint", "typecheck", "security"]
+shell = "shellcheck hooks/*.sh kernel/*.sh node/*.sh tests/emulator/*.sh tests/e2e/services/*.sh vendor/otium/bin/openclaw vendor/otium/bin/otium-power-allowlist"
+checks = ["depcheck", "format", "lint", "typecheck", "security", "shell"]
 unit = "pytest -vv src/"
 integration = "pytest -vv tests/"
 cover = "pytest -vv --cov src/"

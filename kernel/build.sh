@@ -18,6 +18,7 @@ repo sync -q -c -j2 --no-tags --force-sync --retry-fetches=10
 [ -d KernelSU ] || git clone -q --depth 1 -b "$KSU_REF" https://github.com/tiann/KernelSU KernelSU
 cd common
 ln -sfn ../../KernelSU/kernel drivers/kernelsu
+# shellcheck disable=SC2016  # make's $(...), not the shell's
 echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
 sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
 # Reason: kleaf demands savedefconfig order, so the x86 flag goes right after CONFIG_INTERCONNECT;
