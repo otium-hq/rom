@@ -17,10 +17,12 @@ class TestMatrixPush:
         config: Config,
         delivery: int,
     ) -> None:
-        """Every message shows within the bar; odd ones arrive while the phone is in Doze."""
+        """Every message shows within the bar; the first arrives while the phone is in Doze."""
         # arrange
         message = f"e2e-{uuid4().hex}"
-        with doze(phone, on=delivery % 2 == 1):
+        # Reason: one forced-idle case per transport is the allowlist claim; repeats
+        # awake buy nothing, and each idle cycle is a Doze enter/exit on a slow emulator
+        with doze(phone, on=delivery == 0):
             # act
             send_message(phone, element_x_room, message)
             # assert

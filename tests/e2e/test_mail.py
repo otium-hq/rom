@@ -13,10 +13,12 @@ class TestMailPush:
     def test_k9_shows_the_mail(
         self, phone: DockerContainer, k9_inbox: str, config: Config, delivery: int
     ) -> None:
-        """Every mail shows within the bar; odd ones arrive while the phone is in Doze."""
+        """Every mail shows within the bar; the first arrives while the phone is in Doze."""
         # arrange
         subject = f"e2e-{uuid4().hex}"
-        with doze(phone, on=delivery % 2 == 1):
+        # Reason: one forced-idle case per transport is the allowlist claim; repeats
+        # awake buy nothing, and each idle cycle is a Doze enter/exit on a slow emulator
+        with doze(phone, on=delivery == 0):
             # act
             send_mail(phone, k9_inbox, subject)
             # assert

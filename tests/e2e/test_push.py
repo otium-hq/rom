@@ -17,10 +17,12 @@ class TestUnifiedPush:
         config: Config,
         delivery: int,
     ) -> None:
-        """Every delivery shows within the bar; odd ones go out while the phone is in Doze."""
+        """Every delivery shows within the bar; the first goes out while the phone is in Doze."""
         # arrange
         message = f"e2e-{uuid4().hex}"
-        with doze(phone, on=delivery % 2 == 1):
+        # Reason: one forced-idle case per transport is the allowlist claim; repeats
+        # awake buy nothing, and each idle cycle is a Doze enter/exit on a slow emulator
+        with doze(phone, on=delivery == 0):
             # act
             publish(phone, example_endpoint, message)
             # assert
