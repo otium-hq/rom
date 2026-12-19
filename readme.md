@@ -34,7 +34,8 @@ ENV=beta uv run poe integration  # boot it in the emulator
 ## CI
 
 Every push: `check -> mirror` (a few minutes). Nightly at 02:00 or on demand (Run pipeline on
-`main`): `check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror`, one at a time. Release publishes the image and kernel as GitLab generic packages.
+`main`): `check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror`, one at a time.
+node rebuilds only when `cfg.yml`'s node block or `node/` changes. Release publishes the image and kernel as GitLab generic packages.
 
 ## Not yet
 
