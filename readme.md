@@ -1,11 +1,9 @@
-# [rom] 📱
+# ROM 📱
 
 ![](https://img.shields.io/gitlab/pipeline-status/otium-hq/rom?branch=main&logo=gitlab)
 ![](https://img.shields.io/badge/lineage-24.0-gray?logo=lineageos)
 
-OTIUM OS: LineageOS 24 + microG, with KernelSU compiled into the kernel so root survives every OTA.
-Derived from the [android-rom](https://gitlab.com/engineering-with-ai/android-rom) template; the
-decisions behind it are in [`../research/otium-os.md`](../research/otium-os.md).
+> OTIUM OS: LineageOS 24 + microG, with KernelSU compiled into the kernel so root survives every OTA.
 
 | dir | what |
 |---|---|
