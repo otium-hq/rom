@@ -1,0 +1,97 @@
+# check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror
+# Every job after check runs on the build host's shell runner and hands off through
+# cfg.yml's rom.dir there, so no job uploads multi-GB artifacts between stages.
+stages:
+  - check
+  - kernel
+  - node
+  - rom
+  - boot-test
+  - e2e-push
+  - release
+  - mirror
+
+variables:
+  ENV: beta
+
+# Reason: one build host, one build at a time; a second pipeline waits instead of fighting for RAM
+.build-host:
+  resource_group: build-host
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+checks:
+  stage: check
+  script:
+    - uv run poe checks
+    - uv run pytest -vv src/ --junitxml=junit.xml --cov src/ --cov-report term --cov-report xml
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+kernel:
+  extends: .build-host
+  stage: kernel
+  timeout: 3h
+  script:
+    - uv run poe kernel
+
+node:
+  extends: .build-host
+  stage: node
+  timeout: 3h
+  script:
+    - uv run poe node
+
+rom:
+  extends: .build-host
+  stage: rom
+  timeout: 16h
+  script:
+    - uv run poe rom
+
+boot-test:
+  extends: .build-host
+  stage: boot-test
+  timeout: 1h
+  script:
+    - uv run pytest -vv tests/test_boot.py tests/installer --junitxml=junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+
+# Reason: its own boot, so e2e (which makes its helper device owner) never changes what boot-test sees;
+# owner's hard gate: 10/10 per case, no retries, so no `retry:` here ever
+e2e-push:
+  extends: .build-host
+  stage: e2e-push
+  timeout: 1h
+  script:
+    - uv run pytest -vv tests/e2e --junitxml=junit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: junit.xml
+
+release:
+  extends: .build-host
+  stage: release
+  script:
+    - uv run poe release
+
+mirror:
+  stage: mirror
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: 0
+  script:
+    - git checkout -B main
+    - git push --mirror git@github.com:otium-hq/rom.git
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

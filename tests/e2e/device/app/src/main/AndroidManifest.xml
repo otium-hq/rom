@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Reason: Android 11+ hides other apps unless declared; the steps launch these and grantPermissions reads their permissions -->
+    <queries>
+        <package android:name="io.heckel.ntfy" />
+        <package android:name="org.unifiedpush.example" />
+        <package android:name="io.element.android.x" />
+        <package android:name="com.fsck.k9" />
+        <package android:name="io.homeassistant.companion.android.minimal" />
+    </queries>
+    <application android:label="OTIUM e2e">
+        <!-- Reason: device owner, so instrumentation can set ntfy's managed config as setup does -->
+        <receiver
+            android:name=".Admin"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

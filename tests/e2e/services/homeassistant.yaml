@@ -1,0 +1,7 @@
+# Throwaway Home Assistant for the push e2e: just what the companion app needs (UI login, mobile_app,
+# its notify service). Reason: no default_config, so no zeroconf; the app never discovers it and always
+# takes the manual-address path the device step drives.
+http:
+frontend:
+api:
+mobile_app:

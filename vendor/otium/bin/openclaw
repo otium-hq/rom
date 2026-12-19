@@ -1,0 +1,5 @@
+#!/system/bin/sh
+# openclaw for phone sudo: the signed bundle otium-openclaw-install put at current, run by the ROM's Node.
+# Reason: phone sudo updates only through signed bundles (otium-openclaw-install), never by itself
+export OPENCLAW_NO_AUTO_UPDATE=1
+exec /system_ext/bin/node /data/adb/otium/openclaw/current/openclaw/openclaw.mjs "$@"

@@ -1,0 +1,9 @@
+# Puts the push apps on Doze's allowlist as they get installed (u:r:ksu:s0, KernelSU's allow-all domain)
+service otium_power_allowlist /system_ext/bin/otium-power-allowlist
+    user root
+    group root
+    seclabel u:r:ksu:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start otium_power_allowlist

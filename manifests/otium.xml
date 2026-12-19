@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <!-- Reason: the public GitHub mirror, since the build host syncs without credentials.
+         Only settings/ has an Android.bp (openclaw-android CI checks it), so Soong builds just otium-settings. -->
+    <remote name="otium-gh" fetch="https://github.com/otium-hq/" />
+    <project path="vendor/otium-src/openclaw-android" name="openclaw-android" remote="otium-gh"
+             revision="refs/tags/rom-v0.4.0" />
+
+    <!-- Our launcher fork replaces Lineage's in-tree Launcher3. v0.2.0 carries OTIUM's
+         app name/rosette icon, adaptive icon overrides, ask bar and hotseat QSB. -->
+    <remove-project name="LineageOS/android_packages_apps_Launcher3" />
+    <project path="packages/apps/Launcher3" name="launcher3" remote="otium-gh"
+             revision="refs/tags/v0.2.0" />
+</manifest>

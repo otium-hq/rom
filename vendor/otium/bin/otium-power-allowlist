@@ -1,0 +1,26 @@
+#!/system/bin/sh
+# Keeps the push apps on Doze's user allowlist, so they keep background network and exact alarms.
+# Reason: sysconfig allow-in-power-save only covers system apps (DeviceIdleController resolves it
+# with MATCH_SYSTEM_ONLY), and these come from F-Droid whenever the user installs them.
+set -eu
+
+LIST=/system_ext/etc/otium/power-save-packages
+
+allowlist() {
+    listed=$(cmd deviceidle whitelist)
+    while read -r pkg; do
+        case "$pkg" in "" | "#"*) continue ;; esac
+        case "$listed" in *",$pkg,"*) continue ;; esac
+        # Reason: deviceidle refuses packages that aren't installed; they're picked up once they are
+        if pm path "$pkg" >/dev/null 2>&1; then
+            cmd deviceidle whitelist "+$pkg"
+        fi
+    done <"$LIST"
+}
+
+allowlist
+# Reason: PackageManager renames packages.list/packages.xml into /data/system after it commits an
+# install; /data/app changes land before the commit, when `pm path` can't see the package yet
+inotifyd - /data/system:m | while read -r _event _dir file; do
+    case "$file" in packages.list* | packages.xml*) allowlist ;; esac
+done

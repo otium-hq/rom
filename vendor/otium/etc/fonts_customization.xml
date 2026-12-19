@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     OTIUM theme fonts: Exo 2 (UI/body), Fraunces (display/headlines/clock), Fira Code (monospace),
+     Twemoji Mozilla (emoji). Replaces Lineage's fonts_customization.xml.
+
+     Fonts are under the SIL Open Font License 1.1; Twemoji art is CC BY 4.0.
+     See vendor/otium/fonts/licenses/ and the About/licenses attribution.
+-->
+<fonts-modification version="1">
+    <!-- Exo 2: body and UI text -->
+    <family customizationType="new-named-family" name="exo-2">
+        <font weight="100" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="100"/>
+        </font>
+        <font weight="200" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="200"/>
+        </font>
+        <font weight="300" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="300"/>
+        </font>
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+        <font weight="700" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="700"/>
+        </font>
+        <font weight="800" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="800"/>
+        </font>
+        <font weight="900" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="900"/>
+        </font>
+        <font weight="100" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="100"/>
+        </font>
+        <font weight="200" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="200"/>
+        </font>
+        <font weight="300" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="300"/>
+        </font>
+        <font weight="400" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+        <font weight="500" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+        <font weight="600" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+        <font weight="700" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="700"/>
+        </font>
+        <font weight="800" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="800"/>
+        </font>
+        <font weight="900" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="900"/>
+        </font>
+    </family>
+    <alias name="exo-2-medium" to="exo-2" weight="500"/>
+    <alias name="exo-2-bold" to="exo-2" weight="700"/>
+    <!-- Fraunces: headlines and display -->
+    <family customizationType="new-named-family" name="fraunces">
+        <font weight="400" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="500" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="600" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="700" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="700"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="400" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="400"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="500" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="500"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="600" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="600"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+        <font weight="700" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="700"/>
+            <axis tag="opsz" stylevalue="72.0"/>
+        </font>
+    </family>
+    <alias name="fraunces-medium" to="fraunces" weight="500"/>
+    <alias name="fraunces-bold" to="fraunces" weight="700"/>
+    <!-- Fraunces at display optical size for the lockscreen clock -->
+    <family customizationType="new-named-family" name="fraunces-clock">
+        <font weight="400" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+            <axis tag="opsz" stylevalue="144.0"/>
+        </font>
+    </family>
+    <!-- Fira Code: monospace -->
+    <family customizationType="new-named-family" name="fira-code">
+        <font weight="300" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="300"/>
+        </font>
+        <font weight="400" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+        <font weight="500" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+        <font weight="600" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+        <font weight="700" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="700"/>
+        </font>
+    </family>
+    <alias name="fira-code-medium" to="fira-code" weight="500"/>
+    <alias name="fira-code-bold" to="fira-code" weight="700"/>
+    <!-- Replace platform generic families so apps asking for sans-serif/serif/monospace match the theme -->
+    <family customizationType="new-named-family" name="sans-serif">
+        <font weight="100" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="100"/>
+        </font>
+        <font weight="200" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="200"/>
+        </font>
+        <font weight="300" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="300"/>
+        </font>
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+        <font weight="700" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="700"/>
+        </font>
+        <font weight="800" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="800"/>
+        </font>
+        <font weight="900" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="900"/>
+        </font>
+        <font weight="100" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="100"/>
+        </font>
+        <font weight="200" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="200"/>
+        </font>
+        <font weight="300" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="300"/>
+        </font>
+        <font weight="400" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+        <font weight="500" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+        <font weight="600" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+        <font weight="700" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="700"/>
+        </font>
+        <font weight="800" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="800"/>
+        </font>
+        <font weight="900" style="italic">Exo2-Italic.ttf
+            <axis tag="wght" stylevalue="900"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="serif">
+        <font weight="400" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+            <axis tag="opsz" stylevalue="14.0"/>
+        </font>
+        <font weight="500" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+            <axis tag="opsz" stylevalue="14.0"/>
+        </font>
+        <font weight="700" style="normal">OtiumFraunces-Regular.ttf
+            <axis tag="wght" stylevalue="700"/>
+            <axis tag="opsz" stylevalue="14.0"/>
+        </font>
+        <font weight="400" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="400"/>
+            <axis tag="opsz" stylevalue="14.0"/>
+        </font>
+        <font weight="500" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="500"/>
+            <axis tag="opsz" stylevalue="14.0"/>
+        </font>
+        <font weight="700" style="italic">Fraunces-Italic.ttf
+            <axis tag="wght" stylevalue="700"/>
+            <axis tag="opsz" stylevalue="14.0"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="monospace">
+        <font weight="300" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="300"/>
+        </font>
+        <font weight="400" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+        <font weight="500" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+        <font weight="600" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+        <font weight="700" style="normal">FiraCode-Regular.ttf
+            <axis tag="wght" stylevalue="700"/>
+        </font>
+    </family>
+    <!-- Keep legacy google-sans family names resolving to the OTIUM fonts for hardcoded AOSP/SystemUI styles -->
+    <alias name="google-sans" to="exo-2" weight="400"/>
+    <alias name="google-sans-medium" to="exo-2" weight="500"/>
+    <alias name="google-sans-bold" to="exo-2" weight="700"/>
+    <alias name="google-sans-flex" to="exo-2" weight="400"/>
+    <alias name="google-sans-flex-medium" to="exo-2" weight="500"/>
+    <alias name="google-sans-flex-bold" to="exo-2" weight="700"/>
+    <alias name="google-sans-text" to="exo-2" weight="400"/>
+    <alias name="google-sans-text-medium" to="exo-2" weight="500"/>
+    <alias name="google-sans-text-bold" to="exo-2" weight="700"/>
+    <alias name="google-sans-text-italic" to="exo-2" weight="400"/>
+    <alias name="google-sans-text-medium-italic" to="exo-2" weight="500"/>
+    <alias name="google-sans-text-bold-italic" to="exo-2" weight="700"/>
+    <alias name="google-sans-clock" to="fraunces-clock" weight="400"/>
+    <alias name="google-sans-flex-clock" to="fraunces-clock" weight="400"/>
+    <!-- Material variable type families used by Settings and WM Shell, mapped to Exo 2 wght axis -->
+    <family customizationType="new-named-family" name="variable-display-large" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-display-medium" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-display-small" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-headline-large" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-headline-medium" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-headline-small" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-title-large" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-title-medium" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-title-small" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-label-large" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-label-medium" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-label-small" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-body-large" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-body-medium" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-body-small" fallback="exo-2">
+        <font weight="400" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="400"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-display-large-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-display-medium-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-display-small-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-headline-large-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-headline-medium-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-headline-small-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-title-large-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-title-medium-emphasized" fallback="exo-2">
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-title-small-emphasized" fallback="exo-2">
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-label-large-emphasized" fallback="exo-2">
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-label-medium-emphasized" fallback="exo-2">
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-label-small-emphasized" fallback="exo-2">
+        <font weight="600" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="600"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-body-large-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-body-medium-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <family customizationType="new-named-family" name="variable-body-small-emphasized" fallback="exo-2">
+        <font weight="500" style="normal">Exo2-Regular.ttf
+            <axis tag="wght" stylevalue="500"/>
+        </font>
+    </family>
+    <!-- Twemoji before the platform color emoji fonts for emoji-only text -->
+    <family customizationType="new-locale-family" lang="und-Zsye" operation="prepend">
+        <font weight="400" style="normal">TwemojiMozilla.ttf</font>
+    </family>
+</fonts-modification>

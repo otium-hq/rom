@@ -1,0 +1,24 @@
+// OTIUM's product layer modules. Soong reads this from vendor/extra, where the build mounts vendor/otium.
+
+// otium-setup is OTIUM's first-boot wizard, so Lineage's isn't installed.
+// Reason: Lineage's common.mk adds LineageSetupWizard after it inherits vendor/extra/product.mk, so
+// it can't be filtered out of PRODUCT_PACKAGES from here; an override stops its install instead.
+// A phony module's overrides are ignored (phony emits no make override entry), so this is a
+// prebuilt_etc: Soong emits LOCAL_OVERRIDES_MODULES for it, which build/make uses to filter
+// LineageSetupWizard out of the install list. installable: false keeps it out of the image.
+prebuilt_etc {
+    name: "otium-no-lineage-setup-wizard",
+    src: "etc/no-lineage-setup-wizard",
+    overrides: ["LineageSetupWizard"],
+    installable: false,
+}
+
+// OTIUM's fonts_customization.xml: theme fonts + Twemoji. product.mk excludes Lineage's
+// fonts/etc dir so this is the only module by that name; Lineage's common_mobile_full.mk
+// still lists fonts_customization.xml in PRODUCT_PACKAGES, so we keep that exact name.
+prebuilt_etc {
+    name: "fonts_customization.xml",
+    src: "etc/fonts_customization.xml",
+    filename: "fonts_customization.xml",
+    product_specific: true,
+}

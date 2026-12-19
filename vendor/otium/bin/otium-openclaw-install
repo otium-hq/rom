@@ -1,0 +1,145 @@
+#!/system_ext/bin/node
+// Installs a staged openclaw bundle for phone sudo, as root (u:r:ksu:s0).
+// setup (an ordinary app) stages bundle.tar.gz, manifest.json, manifest.sig and finally `ready`;
+// this verifies the manifest's ed25519 signature against the ROM's key, then the bundle's sha256,
+// unpacks into <root>/<version>/ and flips <root>/current atomically. One shot: no `ready`, no-op.
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { parseArgs } from "node:util";
+
+const { values: args } = parseArgs({
+  options: {
+    staging: { type: "string", default: "/data/user/0/run.otium.setup/files/openclaw-bundle" },
+    root: { type: "string", default: "/data/adb/otium/openclaw" },
+    pubkey: { type: "string", default: "/system_ext/etc/otium/openclaw-bundle.pub" },
+    // Reason: a downgrade is only ever a manual root decision, never something staging can ask for
+    "allow-downgrade": { type: "boolean", default: false },
+    // init service to restart after a new version lands, so the node host matches the gateway again
+    restart: { type: "string" },
+    // seconds between staging checks; unset means check once and exit
+    every: { type: "string" },
+  },
+});
+// Reason: the version becomes a directory name, so only plain calver passes (no "..", no "/")
+const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/;
+
+class Refused extends Error {
+  constructor(code, detail) {
+    super(`${code}: ${detail}`);
+    this.code = code;
+  }
+}
+
+const staged = (name) => path.join(args.staging, name);
+
+function verifiedManifest() {
+  const bytes = fs.readFileSync(staged("manifest.json"));
+  const signature = Buffer.from(fs.readFileSync(staged("manifest.sig"), "utf8").trim(), "base64");
+  const key = crypto.createPublicKey(fs.readFileSync(args.pubkey));
+  if (!crypto.verify(null, bytes, key, signature)) throw new Refused("bad-signature", "manifest.sig");
+  const manifest = JSON.parse(bytes.toString("utf8"));
+  if (manifest.name !== "openclaw" || !VERSION.test(manifest.version)) {
+    throw new Refused("bad-manifest", JSON.stringify(manifest));
+  }
+  return manifest;
+}
+
+function checkBundle(manifest) {
+  const bytes = fs.readFileSync(staged("bundle.tar.gz"));
+  const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+  if (bytes.length !== manifest.size || sha256 !== manifest.sha256) {
+    throw new Refused("sha-mismatch", `${sha256} (${bytes.length} bytes)`);
+  }
+}
+
+/** Numeric compare of calver cores; a prerelease sorts below its release. */
+function compareVersions(a, b) {
+  const [coreA, preA] = a.split("-");
+  const [coreB, preB] = b.split("-");
+  const partsA = coreA.split(".").map(Number);
+  const partsB = coreB.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (partsA[i] !== partsB[i]) return partsA[i] - partsB[i];
+  if (preA === preB) return 0;
+  if (preA === undefined) return 1;
+  if (preB === undefined) return -1;
+  return preA < preB ? -1 : 1;
+}
+
+function currentVersion() {
+  try {
+    return fs.readlinkSync(path.join(args.root, "current"));
+  } catch (error) {
+    if (error.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
+function unpack(manifest) {
+  const target = path.join(args.root, manifest.version);
+  const scratch = fs.mkdtempSync(path.join(args.root, ".unpack-"));
+  execFileSync("tar", ["-xzf", staged("bundle.tar.gz"), "-C", scratch]);
+  // Reason: the bundle must be exactly one openclaw/ dir, so nothing lands beside it
+  const entries = fs.readdirSync(scratch);
+  if (entries.length !== 1 || entries[0] !== "openclaw") {
+    fs.rmSync(scratch, { recursive: true, force: true });
+    throw new Refused("bad-layout", entries.join(","));
+  }
+  fs.rmSync(target, { recursive: true, force: true });
+  fs.renameSync(scratch, target);
+  fs.chmodSync(target, 0o700);
+}
+
+function flipCurrent(version) {
+  const next = path.join(args.root, ".current-next");
+  fs.rmSync(next, { force: true });
+  fs.symlinkSync(version, next);
+  // Reason: rename over the old link is atomic; the node host never sees a missing `current`
+  fs.renameSync(next, path.join(args.root, "current"));
+}
+
+function report(result) {
+  for (const name of ["bundle.tar.gz", "manifest.json", "manifest.sig", "ready"]) {
+    fs.rmSync(staged(name), { force: true });
+  }
+  const file = staged("result.json");
+  fs.writeFileSync(file, JSON.stringify(result));
+  // Reason: setup reads the result, so it must own it, not root
+  const { uid, gid } = fs.statSync(args.staging);
+  fs.chownSync(file, uid, gid);
+}
+
+function install() {
+  const manifest = verifiedManifest();
+  checkBundle(manifest);
+  const current = currentVersion();
+  if (current === manifest.version) return { version: manifest.version, changed: false };
+  if (current !== undefined && compareVersions(manifest.version, current) < 0 && !args["allow-downgrade"]) {
+    throw new Refused("downgrade", `${manifest.version} < ${current}`);
+  }
+  fs.mkdirSync(args.root, { recursive: true, mode: 0o700 });
+  fs.chmodSync(args.root, 0o700);
+  unpack(manifest);
+  flipCurrent(manifest.version);
+  return { version: manifest.version, changed: true };
+}
+
+function checkStaging() {
+  if (!fs.existsSync(staged("ready"))) return;
+  try {
+    const { version, changed } = install();
+    report({ ok: true, version });
+    // Reason: init restarts the service with the new `current`; a no-op reinstall leaves it running
+    if (changed && args.restart) execFileSync("setprop", ["ctl.restart", args.restart]);
+  } catch (error) {
+    // Reason: setup needs the refusal reason; the error still propagates for the log and exit code
+    report({ ok: false, error: error instanceof Refused ? error.code : "internal" });
+    throw error;
+  }
+}
+
+checkStaging();
+// Reason: a refusal throws out of the loop and init restarts the service; staging is already
+// cleared by then, so a bad bundle can't crash-loop it
+if (args.every) setInterval(checkStaging, Number(args.every) * 1000);

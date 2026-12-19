@@ -1,0 +1,44 @@
+# The product layer. Lineage's vendor/lineage/config/common.mk inherits vendor/extra/product.mk,
+# and the build mounts this dir there. Add PRODUCT_PACKAGES, overlays and properties here.
+
+# The boot test reads this to prove the layer made it into the image
+# Reason: generic_system forbids system-partition properties; the product partition is ours
+PRODUCT_PRODUCT_PROPERTIES += ro.rom.product=otium
+
+# Push apps from F-Droid go on Doze's allowlist as they're installed (root loop, see its header)
+PRODUCT_COPY_FILES += \
+    vendor/extra/bin/otium-power-allowlist:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-power-allowlist \
+    vendor/extra/etc/power-save-packages:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/power-save-packages \
+    vendor/extra/init/otium-power-allowlist.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-power-allowlist.rc
+
+# otium-setup is the first-boot wizard; Android.bp says why this is an override
+PRODUCT_PACKAGES += otium-no-lineage-setup-wizard
+
+# Phone sudo's zero-tap safe settings, built from manifests/otium.xml's pinned source
+PRODUCT_PACKAGES += otium-settings
+
+# Phone sudo: the ROM's Node (node stage, mounted at vendor/otium-node), the bundle installer and
+# openclaw launcher, init wiring, and android-engineer's wrapper at the same tag
+PRODUCT_PACKAGES += otium-node
+PRODUCT_COPY_FILES += \
+    vendor/extra/bin/otium-openclaw-install:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-openclaw-install \
+    vendor/extra/bin/openclaw:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/openclaw \
+    vendor/extra/etc/openclaw-bundle.pub:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/openclaw-bundle.pub \
+    vendor/extra/init/otium-node-sudo.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-node-sudo.rc \
+    vendor/otium-src/openclaw-android/node-sudo/otium-node-sudo:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-node-sudo
+
+# OTIUM theme fonts: Exo 2 (UI/body), Fraunces (headlines/clock), Fira Code (monospace),
+# Twemoji Mozilla (emoji), plus the customization XML and static overlay that wire them in
+#
+# Reason: packages/overlays/Lineage/fonts/etc also defines a fonts_customization.xml module;
+# two modules installing /product/etc/fonts_customization.xml is a Kati duplicate recipe.
+# PRODUCT_SOURCE_ROOT_DIRS omits that one dir from Soong's scan, so only ours exists.
+PRODUCT_SOURCE_ROOT_DIRS += -packages/overlays/Lineage/fonts/etc
+PRODUCT_PACKAGES += \
+    otium_Exo2_Regular \
+    otium_Exo2_Italic \
+    otium_Fraunces_Regular \
+    otium_Fraunces_Italic \
+    otium_FiraCode_Regular \
+    otium_TwemojiMozilla \
+    OtiumFontOverlay

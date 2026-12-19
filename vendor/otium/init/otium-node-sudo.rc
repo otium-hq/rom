@@ -1,0 +1,26 @@
+# Phone sudo: openclaw's node host as root (u:r:ksu:s0, KernelSU's allow-all domain).
+# Reason: KernelSU's rules allow init -> ksu, while AOSP's su seclabel is eng/userdebug only
+
+on post-fs-data
+    # Reason: no ksud here, so nothing else makes /data/adb
+    mkdir /data/adb 0700 root root
+    mkdir /data/adb/otium 0700 root root
+    mkdir /data/adb/otium/openclaw 0700 root root
+    mkdir /data/adb/otium/openclaw-node 0700 root root
+
+# Installs signed openclaw bundles setup stages, and restarts the node host on a new version
+service otium_openclaw_install /system_ext/bin/node /system_ext/bin/otium-openclaw-install --every 60 --restart otium_node_sudo
+    user root
+    group root
+    seclabel u:r:ksu:s0
+    disabled
+
+service otium_node_sudo /system_ext/bin/otium-node-sudo
+    user root
+    group root inet
+    seclabel u:r:ksu:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start otium_openclaw_install
+    start otium_node_sudo

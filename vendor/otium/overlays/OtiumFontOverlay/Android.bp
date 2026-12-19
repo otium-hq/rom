@@ -1,0 +1,8 @@
+// OTIUM's static font overlay: points framework body/headline/clock font families at our
+// fonts_customization.xml families. Overrides Lineage's FontGoogleSansFlexOverlay.
+runtime_resource_overlay {
+    name: "OtiumFontOverlay",
+    theme: "FontOtium",
+    product_specific: true,
+    overrides: ["FontGoogleSansFlexOverlay"],
+}

@@ -1,0 +1,58 @@
+local: &default
+  log_level: INFO
+  product: otium                    # vendor/<product> is mounted at vendor/extra, Lineage's overlay seam
+  rom: &rom
+    dir: /srv/rom                   # src, ccache, zips and logs live here on the build host
+    # microG's builder: syncs, signs and packages Lineage; its hooks run ours
+    image: lineageos4microg/docker-lineage-cicd@sha256:6ea16521f4a4a98ebd84291a182243eed744c3138b352f4139d96ceb6c0ee5e8
+    branch: lineage-24.0
+    target: sdk_phone_x86_64        # the emulator image; flashable devices come later
+    variant: eng
+    with_gms: true                  # microG: GmsCore, GsfProxy, FakeStore, F-Droid (manifests/microg.xml)
+    # Reason: Lineage 24's soong analysis passes 41.6 GB; RAM is capped so a build can't starve the
+    # host, and the rest spills to swap (needs host swap; without it, memory_swap has no effect)
+    memory: 40g
+    memory_swap: 72g
+    jobs: 12
+    pause: []                       # containers stopped while the ROM builds, started after
+  kernel:
+    image: ubuntu:24.04             # ships `repo` (universe); Debian main does not
+    manifest_branch: common-android16-6.12
+    kernel_use: "6.12"              # goldfish's TARGET_KERNEL_USE; picks the prebuilts dir we replace
+  node:                             # Node.js for Android (bionic), the phone-sudo OpenClaw node's runtime
+    image: ubuntu:24.04
+    version: v24.24.0               # openclaw needs >=24.16 <25 or >=26.1 (built-in node:sqlite)
+    ndk: android-ndk-r30            # stable channel, 30.0.16248370
+    ndk_sha1: 5107f898313790e449e87eee2183d9a20602dee9
+    android_api: 35                 # minimum API the binary targets
+    arch: x86_64                    # the emulator; arm64 comes with the phone
+  emulator:
+    boot_timeout_s: 900             # a first boot (no snapshot) takes ~7 min on the build host
+  e2e: &e2e                         # push e2e: real distributor and apps against throwaway ntfy and Synapse
+    ntfy_image: binwiederhier/ntfy@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559  # 2.38.4
+    synapse_image: matrixdotorg/synapse@sha256:e2fe2a5087ace65923dee10611996212f56219bccc56888e3585b95426dd0044  # 1.167.0
+    greenmail_image: greenmail/standalone@sha256:f7ab2b32f1678d19e591eb478c16f542275434be1fcd6d731402fa1d2185c6cf  # 2.1.6
+    homeassistant_image: ghcr.io/home-assistant/home-assistant@sha256:fabc5f84d03dec802ed41cf744f6b66440d5b02a93ab5760d30e6b18d0abd630  # 2026.12.1
+    net_admin_image: alpine@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc  # 3.25.0, adds 10.0.2.2
+    apks:
+      - url: https://fdroid.otium.run/repo/io.heckel.ntfy.apk               # ntfy-android 63, the distributor
+        sha256: 43296fdde9b35e486c0fe6f10db996c3d7f6fd6f15b1fc782f36e21902e1ea44
+      - url: https://f-droid.org/repo/org.unifiedpush.example_32.apk        # UnifiedPush's example app 2.3.1
+        sha256: 3c4963da089b705939edb3d5244f6a65f6ff56c954e773bb4cc8bb44c791aa57
+      - url: https://f-droid.org/repo/io.element.android.x_202611014.apk    # Element X 26.11.1, x86_64 split
+        sha256: 9da04411a2b6cd0b2bef7e3208e7ac8f3bf72276265894b9476757e2ace3e91a
+      - url: https://f-droid.org/repo/com.fsck.k9_39048.apk                  # K-9 Mail 26.0
+        sha256: 0844af8ad2d778b990d58626a9a43c61ed0c64b2f1fd1d73c835e5273ded00dc
+      - url: https://f-droid.org/repo/io.homeassistant.companion.android.minimal_25506.apk  # HA minimal 2026.11.1
+        sha256: 61d96f4bcfb1f890aa10dd66dbeba55ffcdea8d98be56989360dbbffd0e81f49
+    apk_cache: ~/.cache/otium-e2e/apks  # pinned APKs, fetched once and checked against their sha256
+    deliveries: 10                  # owner's bar: 10/10 per case, no retries
+    delivery_timeout_s: 30
+beta:                               # CI on the build host
+  <<: *default
+  rom:
+    <<: *rom
+    pause: [comfyui-comfyui-1]      # the build host's heavy containers; soong needs their RAM
+  e2e:
+    <<: *e2e
+    apk_cache: /srv/rom/e2e-apks

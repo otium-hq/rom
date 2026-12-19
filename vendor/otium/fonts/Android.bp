@@ -1,0 +1,69 @@
+// OTIUM theme fonts, installed to /product/fonts so fonts_customization.xml in /product/etc can
+// name them. Sources: Google Fonts (Exo 2, Fraunces, Fira Code) and mozilla/twemoji-colr v0.7.0
+// (TwemojiMozilla.ttf); licenses are in licenses/.
+
+package {
+    default_applicable_licenses: ["otium_fonts_license"],
+}
+
+license {
+    name: "otium_fonts_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-OFL",
+        "SPDX-license-identifier-CC-BY-4.0",
+        "SPDX-license-identifier-Apache-2.0",
+    ],
+    license_text: [
+        "licenses/Exo2-OFL.txt",
+        "licenses/FiraCode-OFL.txt",
+        "licenses/Fraunces-OFL.txt",
+        "licenses/Twemoji-LICENSE.md",
+    ],
+}
+
+// Module names are namespaced otium_ so they cannot collide with AOSP prebuilts (for
+// example external/google-fonts/fraunces defines Fraunces-Regular.ttf); filename keeps
+// the installed name that fonts_customization.xml refers to.
+prebuilt_font {
+    name: "otium_Exo2_Regular",
+    filename: "Exo2-Regular.ttf",
+    src: "fonts/Exo2-Regular.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "otium_Exo2_Italic",
+    filename: "Exo2-Italic.ttf",
+    src: "fonts/Exo2-Italic.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "otium_Fraunces_Regular",
+    // AOSP's external/google-fonts/fraunces already installs Fraunces-Regular.ttf
+    filename: "OtiumFraunces-Regular.ttf",
+    src: "fonts/Fraunces-Regular.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "otium_Fraunces_Italic",
+    filename: "Fraunces-Italic.ttf",
+    src: "fonts/Fraunces-Italic.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "otium_FiraCode_Regular",
+    filename: "FiraCode-Regular.ttf",
+    src: "fonts/FiraCode-Regular.ttf",
+    product_specific: true,
+}
+
+prebuilt_font {
+    name: "otium_TwemojiMozilla",
+    filename: "TwemojiMozilla.ttf",
+    src: "fonts/TwemojiMozilla.ttf",
+    product_specific: true,
+}
