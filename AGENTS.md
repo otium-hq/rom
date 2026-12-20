@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-OTIUM OS: LineageOS + microG with KernelSU built into the kernel, derived from the [android-rom](https://gitlab.com/engineering-with-ai/android-rom) template. See [`../research/otium-os.md`](../research/otium-os.md) for the decisions behind it.
+OTIUM OS: LineageOS + microG with KernelSU-Next built into the kernel, derived from the [android-rom](https://gitlab.com/engineering-with-ai/android-rom) template. See [`../research/otium-os.md`](../research/otium-os.md) for the decisions behind it.
 
 ## Core Directive
 

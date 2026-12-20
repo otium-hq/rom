@@ -3,13 +3,13 @@
 ![](https://img.shields.io/gitlab/pipeline-status/otium-hq/rom?branch=main&logo=gitlab)
 ![](https://img.shields.io/badge/lineage-24.0-gray?logo=lineageos)
 
-> OTIUM OS: LineageOS 24 + microG + KernelSU, so root survives every OTA. The Fairphone builds nightly; every other device on Lineage's latest branch that KernelSU can root builds overnight, a few each night.
+> OTIUM OS: LineageOS 24 + microG + KernelSU-Next built into the kernel, so root survives every OTA. The Fairphone builds nightly; every other device on Lineage's latest branch that KernelSU-Next can root builds overnight, a few each night.
 
 | dir | what |
 |---|---|
 | `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3 and openclaw-android, pinned by tag) |
-| `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU manager and `ksud`, the FOSS apps, the launcher |
-| `kernel/` | `build.sh`: the emulator and Fairphone kernels with KernelSU built in; the KernelSU module for every other device |
+| `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
+| `kernel/` | `build.sh`: the emulator kernel with KernelSU-Next built in (device kernels build inside the ROM build, see [Root](#root)) |
 | `node/` | Node.js cross-built for Android, for the OpenClaw node |
 | `hooks/` | builder userscripts (`pre-build.sh` builds the emulator image) |
 | `src/` | the stages (`kernel`, `node`, `rom`, `release`) and their unit tests |
@@ -30,11 +30,11 @@ participant ota_server
 participant github
 
 gitlab -> build_host: nightly pipeline (shell runner)
-build_host -> build_host: kernel: emulator + Fairphone kernels, KernelSU built in
+build_host -> build_host: kernel: the emulator kernel, KernelSU-Next built in
 build_host -> build_host: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
-build_host -> build_host: rom: Lineage 24 + microG + vendor/otium + that kernel
-build_host -> build_host: sign the Fairphone build: release keys + AVB key (emulator stays on test-keys)
-build_host -> emulator: boot-test: boots, has the product layer, KernelSU and microG
+build_host -> build_host: rom: Lineage 24 + microG + vendor/otium; the Fairphone kernels build inside it, KernelSU-Next built in
+build_host -> build_host: sign the Fairphone build: lineage-priv keys + AVB key (emulator stays on test-keys)
+build_host -> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
 build_host -> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
 build_host -> gitlab: release: factory image + OTA zip as generic packages
 build_host -> ota_server: OTA zip + that device's builds JSON
@@ -51,9 +51,9 @@ participant ota_server
 
 gitlab -> build_host: after the Fairphone nightly, until 08:00
 build_host -> lineage: lineage-build-targets: devices on the latest branch
-loop each device KernelSU can root, oldest build first, until 08:00
-    build_host -> build_host: rom: Lineage + microG + vendor/otium, KernelSU as a module (KernelSU-Next on older kernels)
-    build_host -> build_host: sign: release keys
+loop each device KernelSU-Next can root, oldest build first, until 08:00
+    build_host -> build_host: rom: Lineage + microG + vendor/otium, KernelSU-Next built into the kernel
+    build_host -> build_host: sign: lineage-priv keys
     build_host -> ota_server: OTA zip + that device's builds JSON, replacing its last build
 end
 build_host -> build_host: stop; the next night picks up where this one stopped
@@ -73,18 +73,40 @@ updater -> ota_server: GET the zip (newer datetime than the phone's build only)
 updater -> updater: verify against the release key, install to the other slot, reboot
 ```
 
-> ota_server: platform's update server (ADR §17); it answers 200 directly, the Updater doesn't follow redirects
+> ota_server: platform's static files on S3 + CloudFront (ADR §26); they answer 200 directly, the Updater doesn't follow redirects
+
+## Root
+
+KernelSU-Next on every device, built into the kernel, so every OTA carries root and one manager,
+one `ksud` and one App Profile serve them all. It supports kernels 4.4 to 6.18. Lineage builds each
+device's kernel from source, so KernelSU-Next goes into that source before the build. The exception
+is 24 devices on Google's prebuilt GKI image (21 Pixels, plus gale, lyriq and lamu), which carry
+it as a module in their boot image instead.
+
+## Signing
+
+Lineage's own key template (`lineage/scripts/lineage-priv-template`). Its `keys.sh` makes the
+release, platform, APEX and AVB keys once, into `/srv/rom/keys` on the build host,
+and the device build mounts that dir at `vendor/lineage-priv/keys`. Lineage's `common.mk` includes
+its `keys.mk`, so every APK and APEX is signed with our keys and the AVB key signs vbmeta. The
+builder's `SIGN_BUILDS` stays off.
+
+- The Fairphones build with `WITH_AVB=true`: a bootloader relocked with our `avb_custom_key.bin`
+  boots only builds our AVB key signed.
+- `check_keys.py` from the template is the test: every APK and APEX in the output carries our keys.
+- The keys have no password, so the owner's offline backup of `keys/` is encrypted. Lose it and
+  phones in the field can't update; leak it and anyone can push one. The keys never leave the build
+  host otherwise.
 
 ## Build host
 
 The build host: `/srv/rom` (Lineage source, ccache, outputs, `keys/`), the `otium-hq` GitLab shell
-runner (`docker`, `kvm`), 40 GB RAM for the build plus swap. The owner keeps an offline, encrypted
-backup of `keys/`: lose it and phones in the field can't update; leak it and anyone can push one.
+runner (`docker`, `kvm`), 40 GB RAM for the build plus swap.
 
 ## Run
 
 ```bash
-ENV=beta uv run poe kernel       # KernelSU kernels -> /srv/rom/kernel/out
+ENV=beta uv run poe kernel       # the emulator kernel with KernelSU-Next -> /srv/rom/kernel/out
 ENV=beta uv run poe rom          # Lineage + microG + vendor/otium + that kernel -> /srv/rom/zips
 ENV=beta uv run poe integration  # boot it in the emulator
 ```
