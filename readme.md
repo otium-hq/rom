@@ -7,7 +7,7 @@
 
 | dir | what |
 |---|---|
-| `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`) |
+| `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3 and openclaw-android, pinned by tag) |
 | `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU manager and `ksud`, the FOSS apps, the launcher |
 | `kernel/` | `build.sh`: the emulator and Fairphone kernels with KernelSU built in; the KernelSU module for every other device |
 | `node/` | Node.js cross-built for Android, for the OpenClaw node |
@@ -73,7 +73,7 @@ updater -> ota_server: GET the zip (newer datetime than the phone's build only)
 updater -> updater: verify against the release key, install to the other slot, reboot
 ```
 
-> ota_server: static files on the tower; no redirects, the Updater doesn't follow them
+> ota_server: platform's update server (ADR §17); it answers 200 directly, the Updater doesn't follow redirects
 
 ## Build host
 

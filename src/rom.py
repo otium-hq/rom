@@ -7,7 +7,7 @@ from src.config import ROOT, Config
 from src.kernel import Runner, kernel_out
 from src.node import node_out
 
-BUILDER_NAME = "os-build"
+BUILDER_NAME = "rom-build"
 
 
 def image_path(config: Config) -> Path:

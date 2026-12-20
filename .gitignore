@@ -11,7 +11,6 @@ wheels/
 
 # IDE
 /.idea
-/.mypy_cache
 .ruff_cache
 .coverage
 **/.coverage

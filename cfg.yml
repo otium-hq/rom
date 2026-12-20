@@ -6,7 +6,7 @@ local: &default
     # microG's builder: syncs, signs and packages Lineage; its hooks run ours
     image: lineageos4microg/docker-lineage-cicd@sha256:6ea16521f4a4a98ebd84291a182243eed744c3138b352f4139d96ceb6c0ee5e8
     branch: lineage-24.0
-    target: sdk_phone_x86_64        # the emulator image; flashable devices come later
+    target: sdk_phone_x86_64        # the emulator image
     variant: eng
     with_gms: true                  # microG: GmsCore, GsfProxy, FakeStore, F-Droid (manifests/microg.xml)
     # Reason: Lineage 24's soong analysis passes 41.6 GB; RAM is capped so a build can't starve the
@@ -25,7 +25,7 @@ local: &default
     ndk: android-ndk-r30            # stable channel, 30.0.16248370
     ndk_sha1: 5107f898313790e449e87eee2183d9a20602dee9
     android_api: 35                 # minimum API the binary targets
-    arch: x86_64                    # the emulator; arm64 comes with the phone
+    arch: x86_64                    # the emulator
   emulator:
     boot_timeout_s: 900             # a first boot (no snapshot) takes ~7 min on the build host
   e2e: &e2e                         # push e2e: real distributor and apps against throwaway ntfy and Synapse

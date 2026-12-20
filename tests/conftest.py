@@ -27,7 +27,7 @@ def emulator(config: Config) -> Iterator[DockerContainer]:
     """The built image, booted in the emulator container; yields once boot completes."""
     image = image_path(config)
     with (
-        DockerImage(path=ROOT / "tests" / "emulator", tag="os-emulator") as built,
+        DockerImage(path=ROOT / "tests" / "emulator", tag="rom-emulator") as built,
         DockerContainer(str(built))
         .with_volume_mapping(image, "/image.zip")
         .with_kwargs(devices=["/dev/kvm"]) as container,

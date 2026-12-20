@@ -7,11 +7,11 @@ from email.message import Message
 from pathlib import Path
 from typing import Any
 
-from src.config import load_config
 import pytest
 from pydantic import ValidationError
 
 import src.release as release
+from src.config import load_config
 from src.release import GitlabEnv, publish, release_files
 
 
@@ -50,7 +50,7 @@ class TestGitlabEnv:
 
 
 class _Response:
-    """A urlopen response stand-in: a status and an empty body."""
+    """A urlopen response stand-in: _request reads only its status."""
 
     def __init__(self, status: int = 201) -> None:
         self.status = status
@@ -60,9 +60,6 @@ class _Response:
 
     def __exit__(self, *exc: object) -> bool:
         return False
-
-    def read(self) -> bytes:
-        return b"{}"
 
 
 def _gitlab() -> GitlabEnv:

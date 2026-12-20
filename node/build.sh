@@ -22,7 +22,7 @@ cd "node-$NODE_VERSION"
 # Reason: android-configure sets only CC/CXX, so gyp builds host tools (icupkg, torque) for
 # Android too and they can't run here; the host toolchain must be named explicitly
 export CC_host=gcc CXX_host=g++ LINK_host=g++ AR_host=ar
-# Reason: android-configure's trap-handler patch no longer applies to v24's header, so port it:
+# Reason: android-configure's trap-handler patch doesn't apply to v24's header, so port it:
 # turn V8's WebAssembly trap handler off outright. Otherwise the host-side mksnapshot is compiled
 # with the handler on, while gyp leaves its POSIX sources out for OS=android, and the link fails.
 python3 - deps/v8/src/trap-handler/trap-handler.h <<'PY'
@@ -62,7 +62,8 @@ cp /recipe/Android.bp /out/Android.bp
 bin="/src/$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 "$bin/llvm-strip" /out/bin/node
 # fail fast if the binary would still need a library Android doesn't have
-# Reason: `!` skips errexit, and grep -q in a pipe can make readelf die of SIGPIPE; so test a file
+# Reason: `!` skips errexit, and grep -q in a pipe can make readelf die of SIGPIPE, failing
+# pipefail; process substitution keeps readelf out of the status
 if grep -q "libc++_shared" < <("$bin/llvm-readelf" -d /out/bin/node); then
   echo "node needs libc++_shared, which Android doesn't ship" >&2
   exit 1

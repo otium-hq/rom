@@ -84,10 +84,10 @@ def _request(
         url,
         data=body,
         method=method,
+        # Reason: GitLab parses an unlabelled body as form data, so a JSON call without
+        # Content-Type fails with 400 "tag_name is missing" no matter which token signs it
         headers={"JOB-TOKEN": gitlab.job_token, "Content-Type": content_type},
     )
-    # Reason: GitLab parses an unlabelled body as form data, so a JSON call without this header
-    # fails with 400 "tag_name is missing" no matter which token signs it
     try:
         with urllib.request.urlopen(request) as response:  # noqa: S310  # nosec B310
             logging.info("%s %s -> %s", method, url, response.status)

@@ -53,7 +53,7 @@ def device_apks() -> bytes:
     System UI into an ANR dialog that covers the screen.
     """
     client = DockerClient().client
-    with DockerImage(path=E2E / "device", tag="os-e2e-device") as image:
+    with DockerImage(path=E2E / "device", tag="rom-e2e-device") as image:
         builder = client.containers.create(str(image))
         try:
             archive, _ = builder.get_archive("/out")
@@ -97,17 +97,6 @@ def phone(
         install_apk(emulator, cached(apk, config.e2e.apk_cache))
     install_device_apks(emulator, device_apks)
     adb_shell(emulator, "dpm", "set-device-owner", f"{DEVICE}/.Admin")
-    # Reason: the LineageOS setup wizard is the first-boot foreground; provision + drop it so the
-    # apps under test keep the foreground (it otherwise steals it back after an app leaves)
-    adb_shell(emulator, "settings", "put", "global", "device_provisioned", "1")
-    adb_shell(emulator, "settings", "put", "secure", "user_setup_complete", "1")
-    adb_shell(
-        emulator,
-        "sh",
-        "-c",
-        "pm disable-user --user 0 org.lineageos.setupwizard >/dev/null 2>&1 || true",
-    )
-    adb_shell(emulator, "am", "force-stop", "org.lineageos.setupwizard")
     instrument(emulator, "installCa", caCert=(certs / "ca.der.b64").read_text())
     instrument(emulator, "grantPermissions", packages=",".join(APPS_UNDER_TEST))
     return emulator

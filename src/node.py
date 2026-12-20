@@ -7,7 +7,7 @@ from pathlib import Path
 from src.config import ROOT, Config
 from src.kernel import Runner
 
-NODE_BUILDER_NAME = "os-node"
+NODE_BUILDER_NAME = "rom-node"
 
 
 def node_out(config: Config) -> Path:

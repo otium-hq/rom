@@ -1,15 +1,18 @@
 # Push e2e
 
-Real apps on the emulator, pushed to through a throwaway ntfy (UnifiedPush) and Synapse (Matrix).
-Each case runs `e2e.deliveries` times, half of them in deep Doze, each within `e2e.delivery_timeout_s`.
+Real apps on the emulator, pushed to through throwaway servers: ntfy (UnifiedPush), Synapse (Matrix),
+GreenMail (IMAP) and Home Assistant. Each case runs `e2e.deliveries` times, the first in deep Doze,
+each within `e2e.delivery_timeout_s`.
 
 - `test_push.py`: UnifiedPush's example app through ntfy.
 - `test_matrix.py`: Element X on Synapse, pushed through ntfy's Matrix gateway.
+- `test_mail.py`: K-9 Mail over its IMAP IDLE connection to GreenMail.
+- `test_homeassistant.py`: the Home Assistant companion app over its own websocket.
 
 ## Layout
 
-ntfy and Synapse join the emulator container's network namespace and serve TLS for 10.0.2.2 (the
-address the emulator gives its own container), signed by a throwaway CA from `services/certs.sh`.
+The servers join the emulator container's network namespace and serve 10.0.2.2 (the address the
+emulator gives its own container); the TLS ones use a throwaway CA from `services/certs.sh`.
 The device helper (`device/`, a device-owner app) installs that CA as a user CA, which ntfy and
 Element X trust. Pinned APKs are cached in `e2e.apk_cache` and checked against their sha256.
 

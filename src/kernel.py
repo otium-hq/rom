@@ -8,7 +8,7 @@ from src.config import ROOT, Config
 
 Runner = Callable[[list[str]], None]
 
-KERNEL_BUILDER_NAME = "os-kernel"
+KERNEL_BUILDER_NAME = "rom-kernel"
 
 
 def kernel_out(config: Config) -> Path:

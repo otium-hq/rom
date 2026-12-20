@@ -230,7 +230,7 @@
             <axis tag="wght" stylevalue="700"/>
         </font>
     </family>
-    <!-- Keep legacy google-sans family names resolving to the OTIUM fonts for hardcoded AOSP/SystemUI styles -->
+    <!-- AOSP and SystemUI styles hardcode google-sans family names; point them at the OTIUM fonts -->
     <alias name="google-sans" to="exo-2" weight="400"/>
     <alias name="google-sans-medium" to="exo-2" weight="500"/>
     <alias name="google-sans-bold" to="exo-2" weight="700"/>

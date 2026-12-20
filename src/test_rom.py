@@ -88,7 +88,7 @@ class TestBuildRom:
         assert f"{out}:{prebuilt}:ro" in cmd
 
     def test_refuses_to_build_without_node(self, tmp_path: Path) -> None:
-        """os ships Node in system_ext, so a ROM build without the node stage's output stops first."""
+        """The ROM ships Node in system_ext, so a build without the node stage's output stops first."""
         # arrange
         config = load_config()
         config.rom.dir = tmp_path

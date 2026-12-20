@@ -243,25 +243,23 @@ When engaging in TDD:
 
 
 
-## Test hardware (parked)
+## Test hardware
 
-- **Test device: Galaxy Tab S6 Lite** — codename `gta4xl` (SM-P610). Not the non-Lite Tab S6 (gts6lwifi/gts6lte), which has no official LineageOS.
-- **LineageOS:** official 23.2 today; 24.0 not yet (future upstream PR).
-- **Physical-device testing is deferred** — emulators + e2e first. Fairphone (image + relock) stays a later milestone.
+- **Fairphone (image + relock):** the phone we sell and the one we test on hardware (ADR §22); everything else runs on emulators + e2e.
+- **Galaxy Tab S6 Lite** — codename `gta4xl` (SM-P610). Not the non-Lite Tab S6 (gts6lwifi/gts6lte), which has no official LineageOS.
+- **LineageOS for gta4xl:** 24.0, Lineage's latest branch, through our upstream PR.
 
 ## Reading CI logs
 
-`glab` has no API token on this host, but `~/.zshrc` defines `GITLAB_TOKEN` (single-quoted). The exec
-shell doesn't source `.zshrc`, so export it per command, stripping both quote types:
+`GITLAB_TOKEN` is in the environment (`.zshenv` loads it):
 
 ```sh
-export GITLAB_TOKEN=$(sed -n '122s/^export GITLAB_TOKEN=//p' ~/.zshrc | tr -d "\"'")
 curl -s -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  'https://gitlab.com/api/v4/projects/otium-hq%2Fos/pipelines/<PID>/jobs'
+  'https://gitlab.com/api/v4/projects/otium-hq%2From/pipelines/<PID>/jobs'
 curl -s -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  'https://gitlab.com/api/v4/projects/otium-hq%2Fos/jobs/<JOB_ID>/trace'
+  'https://gitlab.com/api/v4/projects/otium-hq%2From/jobs/<JOB_ID>/trace'
 curl -s -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-  "https://gitlab.com/api/v4/projects/otium-hq%2Fos/jobs/<JOB_ID>/artifacts?path=junit.xml"
+  "https://gitlab.com/api/v4/projects/otium-hq%2From/jobs/<JOB_ID>/artifacts?path=junit.xml"
 ```
 
 The junit artifact gives the per-test breakdown, which is what tells a real regression from a known

@@ -1,4 +1,4 @@
-// Test helper: builds a staged openclaw bundle the way openclaw-android's CI will.
+// Test helper: builds and stages a signed openclaw bundle: bundle.tar.gz, manifest.json, manifest.sig, ready.
 // usage: node make_bundle.mjs <keydir> <staging> <version> [tamper]
 import crypto from "node:crypto";
 import fs from "node:fs";
