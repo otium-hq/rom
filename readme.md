@@ -31,9 +31,23 @@ ENV=beta uv run poe integration  # boot it in the emulator
 
 ## CI
 
-Every push: `check -> mirror` (a few minutes). Nightly at 02:00 or on demand (Run pipeline on
-`main`): `check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror`, one at a time.
-node rebuilds only when `cfg.yml`'s node block or `node/` changes. Release publishes the image and kernel as GitLab generic packages.
+Every push: `check -> mirror` (a few minutes). Nightly at 02:00, or Run pipeline on `main`:
+
+```plantuml
+participant gitlab
+participant tower
+participant emulator
+participant github
+
+gitlab -> tower: nightly pipeline (shell runner)
+tower -> tower: kernel: GKI 6.12 + KernelSU
+tower -> tower: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
+tower -> tower: rom: Lineage 24 + microG + vendor/otium + that kernel
+tower -> emulator: boot-test: boots, has the product layer, KernelSU and microG
+tower -> emulator: e2e-push: ntfy and Synapse push to real apps, half in deep Doze
+tower -> gitlab: release: image + kernel as generic packages
+gitlab -> github: mirror
+```
 
 ## Not yet
 
