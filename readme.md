@@ -3,13 +3,13 @@
 ![](https://img.shields.io/gitlab/pipeline-status/otium-hq/rom?branch=main&logo=gitlab)
 ![](https://img.shields.io/badge/lineage-24.0-gray?logo=lineageos)
 
-> OTIUM OS: LineageOS 24 + microG, with KernelSU compiled into the kernel so root survives every OTA.
+> OTIUM OS: LineageOS 24 + microG + KernelSU, so root survives every OTA. The Fairphone builds nightly; every other device on Lineage's latest branch that KernelSU can root builds overnight, a few each night.
 
 | dir | what |
 |---|---|
 | `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`) |
 | `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU manager and `ksud`, the FOSS apps, the launcher |
-| `kernel/` | `build.sh`: the emulator and Fairphone kernels, KernelSU built in |
+| `kernel/` | `build.sh`: the emulator and Fairphone kernels with KernelSU built in; the KernelSU module for every other device |
 | `node/` | Node.js cross-built for Android, for the OpenClaw node |
 | `hooks/` | builder userscripts (`pre-build.sh` builds the emulator image) |
 | `src/` | the stages (`kernel`, `node`, `rom`, `release`) and their unit tests |
@@ -40,6 +40,26 @@ tower -> gitlab: release: factory image + OTA zip as generic packages
 tower -> ota_server: OTA zip + that device's builds JSON
 gitlab -> github: mirror
 ```
+
+### Overnight: every other device
+
+```plantuml
+participant gitlab
+participant tower
+participant lineage
+participant ota_server
+
+gitlab -> tower: after the Fairphone nightly, until 08:00
+tower -> lineage: lineage-build-targets: devices on the latest branch
+loop each device KernelSU can root, oldest build first, until 08:00
+    tower -> tower: rom: Lineage + microG + vendor/otium, KernelSU as a module (KernelSU-Next on older kernels)
+    tower -> tower: sign: release keys
+    tower -> ota_server: OTA zip + that device's builds JSON, replacing its last build
+end
+tower -> tower: stop; the next night picks up where this one stopped
+```
+
+> off: pause its pipeline schedule in GitLab · only the Fairphone is tested; the rest keep their bootloaders unlocked
 
 ### Update on the phone
 
