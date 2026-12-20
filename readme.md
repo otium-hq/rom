@@ -14,7 +14,7 @@
 | `hooks/` | builder userscripts (`pre-build.sh` builds the emulator image) |
 | `src/` | the stages (`kernel`, `node`, `rom`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |
-| `cfg.yml` | config; `beta` is the tower |
+| `cfg.yml` | config; `beta` is the build host |
 
 ## Diagrams
 
@@ -24,20 +24,20 @@ Every push runs `check -> mirror`. Nightly at 02:00, or Run pipeline on `main`:
 
 ```plantuml
 participant gitlab
-participant tower
+participant build_host
 participant emulator
 participant ota_server
 participant github
 
-gitlab -> tower: nightly pipeline (shell runner)
-tower -> tower: kernel: emulator + Fairphone kernels, KernelSU built in
-tower -> tower: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
-tower -> tower: rom: Lineage 24 + microG + vendor/otium + that kernel
-tower -> tower: sign the Fairphone build: release keys + AVB key (emulator stays on test-keys)
-tower -> emulator: boot-test: boots, has the product layer, KernelSU and microG
-tower -> emulator: e2e-push: ntfy and Synapse push to real apps, half in deep Doze
-tower -> gitlab: release: factory image + OTA zip as generic packages
-tower -> ota_server: OTA zip + that device's builds JSON
+gitlab -> build_host: nightly pipeline (shell runner)
+build_host -> build_host: kernel: emulator + Fairphone kernels, KernelSU built in
+build_host -> build_host: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
+build_host -> build_host: rom: Lineage 24 + microG + vendor/otium + that kernel
+build_host -> build_host: sign the Fairphone build: release keys + AVB key (emulator stays on test-keys)
+build_host -> emulator: boot-test: boots, has the product layer, KernelSU and microG
+build_host -> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
+build_host -> gitlab: release: factory image + OTA zip as generic packages
+build_host -> ota_server: OTA zip + that device's builds JSON
 gitlab -> github: mirror
 ```
 
@@ -45,18 +45,18 @@ gitlab -> github: mirror
 
 ```plantuml
 participant gitlab
-participant tower
+participant build_host
 participant lineage
 participant ota_server
 
-gitlab -> tower: after the Fairphone nightly, until 08:00
-tower -> lineage: lineage-build-targets: devices on the latest branch
+gitlab -> build_host: after the Fairphone nightly, until 08:00
+build_host -> lineage: lineage-build-targets: devices on the latest branch
 loop each device KernelSU can root, oldest build first, until 08:00
-    tower -> tower: rom: Lineage + microG + vendor/otium, KernelSU as a module (KernelSU-Next on older kernels)
-    tower -> tower: sign: release keys
-    tower -> ota_server: OTA zip + that device's builds JSON, replacing its last build
+    build_host -> build_host: rom: Lineage + microG + vendor/otium, KernelSU as a module (KernelSU-Next on older kernels)
+    build_host -> build_host: sign: release keys
+    build_host -> ota_server: OTA zip + that device's builds JSON, replacing its last build
 end
-tower -> tower: stop; the next night picks up where this one stopped
+build_host -> build_host: stop; the next night picks up where this one stopped
 ```
 
 > off: pause its pipeline schedule in GitLab · only the Fairphone is tested; the rest keep their bootloaders unlocked
@@ -77,7 +77,7 @@ updater -> updater: verify against the release key, install to the other slot, r
 
 ## Build host
 
-The tower: `/srv/rom` (Lineage source, ccache, outputs, `keys/`), the `otium-hq` GitLab shell
+The build host: `/srv/rom` (Lineage source, ccache, outputs, `keys/`), the `otium-hq` GitLab shell
 runner (`docker`, `kvm`), 40 GB RAM for the build plus swap. The owner keeps an offline, encrypted
 backup of `keys/`: lose it and phones in the field can't update; leak it and anyone can push one.
 
