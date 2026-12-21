@@ -10,9 +10,9 @@
 | `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3, openclaw-android and KernelSU-Next, pinned by tag) |
 | `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
 | `kernel/` | `build.sh`: the emulator kernel with KernelSU-Next built in (device kernels build inside the ROM build, see [Root](#root)) |
-| `node/` | Node.js cross-built for Android, for the OpenClaw node |
+| `node/` | Node.js cross-built for Android (x86_64 and arm64), for the OpenClaw node |
 | `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
-| `src/` | the stages (`kernel`, `node`, `rom`, `release`) and their unit tests |
+| `src/` | the stages (`kernel`, `node`, `rom`, `devices`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |
 | `cfg.yml` | config; `beta` is the build host |
 
@@ -32,10 +32,10 @@ participant github
 gitlab -> build_host: nightly pipeline (shell runner)
 build_host -> build_host: kernel: the emulator kernel, KernelSU-Next built in
 build_host -> build_host: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
-build_host -> build_host: rom: Lineage 24 + microG + vendor/otium; the Fairphone kernels build inside it, KernelSU-Next built in
-build_host -> build_host: sign the Fairphone build: lineage-priv keys + AVB key (emulator stays on test-keys)
+build_host -> build_host: rom: the emulator image, Lineage 24 + microG + vendor/otium (test-keys)
 build_host -> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
 build_host -> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
+build_host -> build_host: devices: FP5 + FP6, KernelSU-Next linked into their kernels, signed with lineage-priv keys + AVB key
 build_host -> gitlab: release: factory image + OTA zip as generic packages
 build_host -> ota_server: OTA zip + that device's builds JSON
 gitlab -> github: mirror
@@ -111,6 +111,8 @@ runner (`docker`, `kvm`), 40 GB RAM for the build plus swap.
 
 ```bash
 ENV=beta uv run poe kernel       # the emulator kernel with KernelSU-Next -> /srv/rom/kernel/out
-ENV=beta uv run poe rom          # Lineage + microG + vendor/otium + that kernel -> /srv/rom/zips
+ENV=beta uv run poe node         # Node.js for Android, x86_64 + arm64 -> /srv/rom/node/out
+ENV=beta uv run poe rom          # the emulator image: Lineage + microG + vendor/otium + that kernel -> /srv/rom/zips
+ENV=beta uv run poe devices      # rom.devices, rooted and signed (needs /srv/rom/keys) -> /srv/rom/zips/<codename>
 ENV=beta uv run poe integration  # boot it in the emulator
 ```

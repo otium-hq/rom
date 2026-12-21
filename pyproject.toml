@@ -47,6 +47,7 @@ cover = "pytest -vv --cov src/"
 kernel = "python -m src.main kernel"
 node = "python -m src.main node"
 rom = "python -m src.main rom"
+devices = "python -m src.main devices"
 release = "python -m src.main release"
 
 [tool.coverage.run]

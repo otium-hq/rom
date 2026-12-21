@@ -26,6 +26,8 @@ class RomConfig(BaseModel):
     image: str
     branch: str
     target: str
+    devices: list[str]
+    device_variant: str
     variant: str
     with_gms: bool
     memory: str

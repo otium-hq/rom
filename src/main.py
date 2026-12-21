@@ -3,6 +3,7 @@ import subprocess
 import sys
 
 from src.config import load_config, setup_logger
+from src.devices import build_devices
 from src.kernel import build_kernel
 from src.node import build_node
 from src.release import GitlabEnv, publish
@@ -17,7 +18,7 @@ def run(cmd: list[str]) -> None:
 
 
 def main() -> None:
-    """Entry point: `python -m src.main kernel|node|rom|release`."""
+    """Entry point: `python -m src.main kernel|node|rom|devices|release`."""
     config = load_config()
     setup_logger(config)
     match sys.argv[1:]:
@@ -27,10 +28,14 @@ def main() -> None:
             build_node(config, run)
         case ["rom"]:
             build_rom(config, run)
+        case ["devices"]:
+            build_devices(config, run)
         case ["release"]:
             logging.info("released %s", publish(config, GitlabEnv.from_environ()))
         case _:
-            raise SystemExit("usage: python -m src.main kernel|node|rom|release")
+            raise SystemExit(
+                "usage: python -m src.main kernel|node|rom|devices|release"
+            )
 
 
 if __name__ == "__main__":

@@ -15,47 +15,53 @@ def image_path(config: Config) -> Path:
     return config.rom.dir / "zips" / config.rom.target / f"{config.rom.target}.zip"
 
 
-def builder_command(config: Config) -> list[str]:
-    """The `docker run` for the builder: our manifests, hooks and vendor layer over upstream."""
+def branch_dir(config: Config) -> str:
+    """The builder's tree dir for rom.branch, e.g. LINEAGE_24_0."""
+    # Reason: mirrors the builder's own branch_dir (new_build.sh), so our mounts land in its tree
+    return re.sub(r"[^0-9A-Za-z]", "_", config.rom.branch).upper()
+
+
+def builder_mounts(config: Config, hooks: str) -> dict[Path, str]:
+    """What every builder run mounts: its dirs, our manifests, hooks/<hooks> and the product layer."""
     rom = config.rom
-    # Reason: mirrors the builder's own branch_dir (new_build.sh), so vendor/extra lands in its tree
-    branch_dir = re.sub(r"[^0-9A-Za-z]", "_", rom.branch).upper()
-    mounts = {
+    tree = f"/srv/src/{branch_dir(config)}"
+    return {
         rom.dir / "src": "/srv/src",
         rom.dir / "ccache": "/srv/ccache",
         rom.dir / "zips": "/srv/zips",
         rom.dir / "logs": "/srv/logs",
         rom.dir / "tmp": "/srv/tmp",
         ROOT / "manifests": "/srv/local_manifests",
-        ROOT / "hooks" / "emulator": "/srv/userscripts",
+        ROOT / "hooks" / hooks: "/srv/userscripts",
         # Reason: Lineage's common.mk inherits vendor/extra/product.mk, so our layer needs no upstream edit
-        ROOT / "vendor" / config.product: f"/srv/src/{branch_dir}/vendor/extra:ro",
+        ROOT / "vendor" / config.product: f"{tree}/vendor/extra:ro",
         # Reason: beside vendor/extra, not in it: a read-only mount can't hold another mount point
-        node_out(config): f"/srv/src/{branch_dir}/vendor/otium-node:ro",
+        node_out(config): f"{tree}/vendor/otium-node:ro",
     }
-    kernel = kernel_out(config)
-    if (kernel / f"kernel-{config.kernel.kernel_use}").exists():
-        # Reason: goldfish's KERNEL_ARTIFACTS_PATH is fixed (:=), so our kernel replaces it by mount
-        prebuilt = f"prebuilts/qemu-kernel/x86_64/{config.kernel.kernel_use}"
-        mounts[kernel] = f"/srv/src/{branch_dir}/{prebuilt}:ro"
-    env = {
+
+
+def builder_env(config: Config) -> dict[str, str]:
+    """What every builder run sets; each stage adds what it builds and how."""
+    rom = config.rom
+    return {
         "BRANCH_NAME": rom.branch,
-        "DEVICE_LIST": rom.target,
-        "BUILD_TYPE": rom.variant,
         "WITH_GMS": str(rom.with_gms).lower(),
-        # Reason: TheMuppets has no blobs for the emulator
-        "INCLUDE_PROPRIETARY": "false",
         "MKA_JOBS": str(rom.jobs),
         # Reason: googlesource throttles (429) bigger syncs
         "SYNC_JOBS": "4",
         "RETRY_FETCHES": "10",
-        # Reason: the emulator isn't flashable, so hooks/emulator/pre-build.sh builds its image instead of bacon
-        "CALL_MKA": "false",
         "CLEAN_AFTER_BUILD": "false",
         "CRONTAB_TIME": "now",
         # Reason: the builder runs as root; hooks hand outputs back so the next run can clear them
         "HOST_UID": str(os.getuid()),
     }
+
+
+def docker_run(
+    config: Config, mounts: dict[Path, str], env: dict[str, str]
+) -> list[str]:
+    """The builder's `docker run` with these mounts and env, RAM capped by rom.memory."""
+    rom = config.rom
     cmd = ["docker", "run", "--rm", "--name", BUILDER_NAME]
     cmd += ["--memory", rom.memory, "--memory-swap", rom.memory_swap]
     for host, container in mounts.items():
@@ -65,11 +71,10 @@ def builder_command(config: Config) -> list[str]:
     return [*cmd, rom.image]
 
 
-def build_rom(config: Config, run: Runner) -> Path:
-    """Build the ROM in the builder container, pausing heavy containers around it.
+def run_builder(config: Config, run: Runner, cmd: list[str]) -> None:
+    """Run a builder command, pausing heavy containers around it.
 
-    Returns the image zip. Raises FileNotFoundError when the build made none:
-    the builder exits 0 even when a hook fails, so its exit code proves nothing.
+    Raises FileNotFoundError, before running anything, when an arch's Node is missing.
     """
     for arch in config.node.arches:
         node = node_binary(config, arch)
@@ -79,15 +84,45 @@ def build_rom(config: Config, run: Runner) -> Path:
             )
     for name in ["src", "ccache", "zips", "logs", "tmp"]:
         (config.rom.dir / name).mkdir(parents=True, exist_ok=True)
-    image = image_path(config)
-    image.unlink(missing_ok=True)
     for name in config.rom.pause:
         run(["docker", "stop", name])
     try:
-        run(builder_command(config))
+        run(cmd)
     finally:
         for name in config.rom.pause:
             run(["docker", "start", name])
+
+
+def builder_command(config: Config) -> list[str]:
+    """The builder run for the emulator image: test-keys, our kernel over goldfish's prebuilt."""
+    rom = config.rom
+    mounts = builder_mounts(config, "emulator")
+    kernel = kernel_out(config)
+    if (kernel / f"kernel-{config.kernel.kernel_use}").exists():
+        # Reason: goldfish's KERNEL_ARTIFACTS_PATH is fixed (:=), so our kernel replaces it by mount
+        prebuilt = f"prebuilts/qemu-kernel/x86_64/{config.kernel.kernel_use}"
+        mounts[kernel] = f"/srv/src/{branch_dir(config)}/{prebuilt}:ro"
+    env = {
+        **builder_env(config),
+        "DEVICE_LIST": rom.target,
+        "BUILD_TYPE": rom.variant,
+        # Reason: TheMuppets has no blobs for the emulator
+        "INCLUDE_PROPRIETARY": "false",
+        # Reason: the emulator isn't flashable, so hooks/emulator/pre-build.sh builds its image instead of bacon
+        "CALL_MKA": "false",
+    }
+    return docker_run(config, mounts, env)
+
+
+def build_rom(config: Config, run: Runner) -> Path:
+    """Build the emulator image in the builder container.
+
+    Returns the image zip. Raises FileNotFoundError when the build made none:
+    the builder exits 0 even when a hook fails, so its exit code proves nothing.
+    """
+    image = image_path(config)
+    image.unlink(missing_ok=True)
+    run_builder(config, run, builder_command(config))
     if not image.exists():
         raise FileNotFoundError(f"no image at {image}; see {config.rom.dir}/logs")
     logging.info("built %s", image)

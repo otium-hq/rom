@@ -1,4 +1,4 @@
-# push: check -> mirror. nightly or on demand: check -> kernel -> node -> rom -> boot-test -> e2e-push -> release -> mirror
+# push: check -> mirror. nightly or on demand: check -> kernel -> node -> rom -> boot-test -> e2e-push -> devices -> release -> mirror
 # Every job after check runs on the build host's shell runner and hands off through
 # cfg.yml's rom.dir there, so no job uploads multi-GB artifacts between stages.
 stages:
@@ -8,6 +8,7 @@ stages:
   - rom
   - boot-test
   - e2e-push
+  - devices
   - release
   - mirror
 
@@ -80,6 +81,14 @@ e2e-push:
     when: always
     reports:
       junit: junit.xml
+
+# Reason: after the emulator tests, so they never wait on hours of Fairphone builds
+devices:
+  extends: .build-host
+  stage: devices
+  timeout: 16h
+  script:
+    - uv run poe devices
 
 release:
   extends: .build-host
