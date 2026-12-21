@@ -78,10 +78,14 @@ updater -> updater: verify against the release key, install to the other slot, r
 ## Root
 
 KernelSU-Next on every device, built into the kernel, so every OTA carries root and one manager,
-one `ksud` and one App Profile serve them all. It supports kernels 4.4 to 6.18. Lineage builds each
-device's kernel from source, so KernelSU-Next goes into that source before the build. The exception
-is 24 devices on Google's prebuilt GKI image (21 Pixels, plus gale, lyriq and lamu), which carry
-it as a module in their boot image instead.
+one `ksud` and one App Profile serve them all. It needs `CONFIG_KPROBES`. Of Lineage 24's 247 devices:
+
+- 198 build their kernel with Lineage's kernel build, so KernelSU-Next goes into that source before
+  the build: 124 already have kprobes on; 72 get `CONFIG_KPROBES=y` through Lineage's
+  `KERNEL_CONFIG_OVERRIDE` (the riskier class: vendor kernels that never ran kprobes); 2 can't
+  (onix and quartz: 4.14 with modules off, which kprobes needs).
+- 49 run Google's GKI kernel (21 Pixels, 22 Amlogic boxes and tablets, 3 OnePlus sm8850, gale,
+  lyriq and lamu), which has kprobes on; they carry KernelSU-Next as a module in their boot image.
 
 ## Signing
 
