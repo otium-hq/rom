@@ -1,10 +1,11 @@
 #!/bin/bash
 # Kernel recipe, run as root in a plain Ubuntu container with /src (kernel source),
-# /out (result) and /recipe (this dir). Builds the emulator kernel from source with KernelSU
+# /out (result) and /recipe (this dir). Builds the emulator kernel from source with KernelSU-Next
 # compiled in, and lays out /out like prebuilts/qemu-kernel/x86_64/$KERNEL_USE, which the ROM
 # build mounts over.
 set -euxo pipefail
-KSU_REF=v3.3.1
+# Reason: the same tag manifests/otium.xml pins for the device kernels
+KSU_REF=v3.4.2
 apt-get update -qq && apt-get install -y -qq git curl python3 repo rsync cpio >/dev/null
 git config --global user.email build@localhost && git config --global user.name build
 cd /src
@@ -14,10 +15,11 @@ cd /src
 # Reason: googlesource throttles (429) bigger syncs
 repo sync -q -c -j2 --no-tags --force-sync --retry-fetches=10
 
-# KernelSU, built in: its Kconfig defaults KSU to y once the driver is in the tree
-[ -d KernelSU ] || git clone -q --depth 1 -b "$KSU_REF" https://github.com/tiann/KernelSU KernelSU
+# KernelSU-Next, built in: its Kconfig defaults KSU to y once the driver is in the tree (GKI has kprobes)
+# Reason: full history, since its Kbuild stamps the version the manager checks from rev-list --count
+[ -d KernelSU-Next ] || git clone -q -b "$KSU_REF" https://github.com/KernelSU-Next/KernelSU-Next KernelSU-Next
 cd common
-ln -sfn ../../KernelSU/kernel drivers/kernelsu
+ln -sfn ../../KernelSU-Next/kernel drivers/kernelsu
 # shellcheck disable=SC2016  # make's $(...), not the shell's
 echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
 sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
