@@ -245,9 +245,9 @@ When engaging in TDD:
 
 ## Test hardware
 
-- **Fairphone (image + relock):** the phone we sell and the one we test on hardware (ADR §22); everything else runs on emulators + e2e.
-- **Galaxy Tab S6 Lite** — codename `gta4xl` (SM-P610). Not the non-Lite Tab S6 (gts6lwifi/gts6lte), which has no official LineageOS.
-- **LineageOS for gta4xl:** 24.0, Lineage's latest branch, through our upstream PR.
+- **Fairphone (FP5 or FP6):** the phone we sell and the one we test on hardware (ADR §22). A dedicated test phone, wired to the build host: CI flashes it nightly with its bootloader unlocked, and it's never relocked. Relocking any phone still needs the user's go-ahead every time. Everything else runs on emulators + e2e.
+- **Galaxy Tab S6 Lite (Wi-Fi):** codename `gta4xlwifi` (SM-P610; `gta4xl` is the LTE SM-P615). Exynos 9611 on kernel 4.14 with kprobes off, so it's the test device for kernels where we force kprobes on for KernelSU-Next. Not the non-Lite Tab S6 (gts6lwifi/gts6lte), which has no official LineageOS.
+- **LineageOS for gta4xlwifi:** on 23.2; its maintainers (Linux4, haggertk) haven't branched 24.0. Any port starts with the user talking to them, not with a change.
 
 ## Reading CI logs
 
