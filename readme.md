@@ -7,11 +7,11 @@
 
 | dir | what |
 |---|---|
-| `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3 and openclaw-android, pinned by tag) |
+| `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3, openclaw-android and KernelSU-Next, pinned by tag) |
 | `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
 | `kernel/` | `build.sh`: the emulator kernel with KernelSU-Next built in (device kernels build inside the ROM build, see [Root](#root)) |
 | `node/` | Node.js cross-built for Android, for the OpenClaw node |
-| `hooks/` | builder userscripts (`pre-build.sh` builds the emulator image) |
+| `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
 | `src/` | the stages (`kernel`, `node`, `rom`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |
 | `cfg.yml` | config; `beta` is the build host |

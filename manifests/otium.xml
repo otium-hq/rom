@@ -11,4 +11,9 @@
     <remove-project name="LineageOS/android_packages_apps_Launcher3" />
     <project path="packages/apps/Launcher3" name="launcher3" remote="otium-gh"
              revision="refs/tags/v0.2.0" />
+
+    <!-- Root, built into each device's kernel: hooks/devices/pre-build.sh links its kernel/ dir in -->
+    <remote name="kernelsu-next" fetch="https://github.com/KernelSU-Next/" />
+    <project path="vendor/otium-src/KernelSU-Next" name="KernelSU-Next" remote="kernelsu-next"
+             revision="refs/tags/v3.4.2" />
 </manifest>

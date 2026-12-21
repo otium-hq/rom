@@ -11,7 +11,7 @@ BUILDER_NAME = "rom-build"
 
 
 def image_path(config: Config) -> Path:
-    """Where the emulator image zip lands; hooks/pre-build.sh writes it."""
+    """Where the emulator image zip lands; hooks/emulator/pre-build.sh writes it."""
     return config.rom.dir / "zips" / config.rom.target / f"{config.rom.target}.zip"
 
 
@@ -27,7 +27,7 @@ def builder_command(config: Config) -> list[str]:
         rom.dir / "logs": "/srv/logs",
         rom.dir / "tmp": "/srv/tmp",
         ROOT / "manifests": "/srv/local_manifests",
-        ROOT / "hooks": "/srv/userscripts",
+        ROOT / "hooks" / "emulator": "/srv/userscripts",
         # Reason: Lineage's common.mk inherits vendor/extra/product.mk, so our layer needs no upstream edit
         ROOT / "vendor" / config.product: f"/srv/src/{branch_dir}/vendor/extra:ro",
         # Reason: beside vendor/extra, not in it: a read-only mount can't hold another mount point
@@ -49,7 +49,7 @@ def builder_command(config: Config) -> list[str]:
         # Reason: googlesource throttles (429) bigger syncs
         "SYNC_JOBS": "4",
         "RETRY_FETCHES": "10",
-        # Reason: the emulator isn't flashable, so hooks/pre-build.sh builds its image instead of bacon
+        # Reason: the emulator isn't flashable, so hooks/emulator/pre-build.sh builds its image instead of bacon
         "CALL_MKA": "false",
         "CLEAN_AFTER_BUILD": "false",
         "CRONTAB_TIME": "now",
