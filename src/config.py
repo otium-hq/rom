@@ -50,7 +50,7 @@ class NodeConfig(BaseModel):
     ndk: str
     ndk_sha1: str
     android_api: int
-    arch: str
+    arches: list[str]
 
 
 class EmulatorConfig(BaseModel):

@@ -1,9 +1,12 @@
-// Copied next to bin/node by node/build.sh, so the ROM build sees the node stage's output as a module.
+// Copied to the node stage's output root by src/node.py, so the ROM build sees one module for every arch.
 // Reason: an ELF can't go through PRODUCT_COPY_FILES, so Node ships as a prebuilt binary module
 cc_prebuilt_binary {
     name: "otium-node",
     stem: "node",
-    srcs: ["bin/node"],
+    arch: {
+        arm64: { srcs: ["arm64/bin/node"] },
+        x86_64: { srcs: ["x86_64/bin/node"] },
+    },
     compile_multilib: "64",
     system_ext_specific: true,
     // Reason: built against the NDK, not the platform, so Soong can't match its libs

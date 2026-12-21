@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.config import ROOT, Config
 from src.kernel import Runner, kernel_out
-from src.node import node_out
+from src.node import node_binary, node_out
 
 BUILDER_NAME = "rom-build"
 
@@ -71,9 +71,12 @@ def build_rom(config: Config, run: Runner) -> Path:
     Returns the image zip. Raises FileNotFoundError when the build made none:
     the builder exits 0 even when a hook fails, so its exit code proves nothing.
     """
-    node = node_out(config) / "bin" / "node"
-    if not node.exists():
-        raise FileNotFoundError(f"{node}: run the node stage first; the ROM ships it")
+    for arch in config.node.arches:
+        node = node_binary(config, arch)
+        if not node.exists():
+            raise FileNotFoundError(
+                f"{node}: run the node stage first; the ROM ships it"
+            )
     for name in ["src", "ccache", "zips", "logs", "tmp"]:
         (config.rom.dir / name).mkdir(parents=True, exist_ok=True)
     image = image_path(config)

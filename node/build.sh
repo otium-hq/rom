@@ -57,8 +57,6 @@ PY
 ./android-configure "/src/$NDK" "$ANDROID_API" "$ARCH"
 make -j16
 make install PREFIX=/out
-# the ROM build mounts /out as vendor/otium-node; this makes bin/node a Soong module there
-cp /recipe/Android.bp /out/Android.bp
 bin="/src/$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
 "$bin/llvm-strip" /out/bin/node
 # fail fast if the binary would still need a library Android doesn't have

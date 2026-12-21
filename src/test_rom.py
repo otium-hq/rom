@@ -4,16 +4,16 @@ import pytest
 
 from src.config import Config, load_config
 from src.kernel import kernel_out
-from src.node import node_out
+from src.node import node_binary, node_out
 from src.rom import build_rom, builder_command
 
 
-def built_node(config: Config) -> Path:
-    """Fake a finished node stage, which the ROM build requires."""
-    node = node_out(config) / "bin" / "node"
-    node.parent.mkdir(parents=True)
-    node.touch()
-    return node
+def built_node(config: Config) -> None:
+    """Fake a finished node stage, which the ROM build requires: a binary per arch."""
+    for arch in config.node.arches:
+        node = node_binary(config, arch)
+        node.parent.mkdir(parents=True)
+        node.touch()
 
 
 class TestBuildRom:
@@ -88,10 +88,12 @@ class TestBuildRom:
         assert f"{out}:{prebuilt}:ro" in cmd
 
     def test_refuses_to_build_without_node(self, tmp_path: Path) -> None:
-        """The ROM ships Node in system_ext, so a build without the node stage's output stops first."""
+        """The ROM ships Node in system_ext, so a build missing any arch's binary stops first."""
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
+        built_node(config)
+        node_binary(config, config.node.arches[-1]).unlink()
         calls: list[list[str]] = []
         # act
         with pytest.raises(FileNotFoundError):

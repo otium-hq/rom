@@ -25,7 +25,7 @@ local: &default
     ndk: android-ndk-r30            # stable channel, 30.0.16248370
     ndk_sha1: 5107f898313790e449e87eee2183d9a20602dee9
     android_api: 35                 # minimum API the binary targets
-    arch: x86_64                    # the emulator
+    arches: [x86_64, arm64]         # the emulator, the Fairphones
   emulator:
     boot_timeout_s: 900             # a first boot (no snapshot) takes ~7 min on the build host
   e2e: &e2e                         # push e2e: real distributor and apps against throwaway ntfy and Synapse
