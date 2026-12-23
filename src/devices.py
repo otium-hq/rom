@@ -3,12 +3,8 @@ from pathlib import Path
 
 from src.config import Config
 from src.kernel import Runner
+from src.keys import keys_dir
 from src.rom import branch_dir, builder_env, builder_mounts, docker_run, run_builder
-
-
-def keys_dir(config: Config) -> Path:
-    """Our signing keys on the build host, made once by lineage-priv-template's keys.sh."""
-    return config.rom.dir / "keys"
 
 
 def device_command(config: Config) -> list[str]:
@@ -43,7 +39,7 @@ def build_devices(config: Config, run: Runner) -> list[Path]:
     keys_mk = keys_dir(config) / "keys.mk"
     if not keys_mk.exists():
         raise FileNotFoundError(
-            f"{keys_mk}: generate the keys first; builds are always signed"
+            f"{keys_mk}: make the keys first (poe keys); builds are always signed"
         )
     # Reason: compared by (path, mtime), not against a start time: file times come from a coarse
     # clock, and a same-day rebuild overwrites the same zip name

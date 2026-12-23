@@ -82,6 +82,19 @@ e2e-push:
     reports:
       junit: junit.xml
 
+# Reason: signing keys are made once, by a person pressing play, never by a schedule; make_keys
+# refuses when they exist, so a second press changes nothing. It waits for the build host like the
+# rest, and it sits in any pipeline on main without holding it up
+keys:
+  stage: devices
+  resource_group: build-host
+  script:
+    - uv run poe keys
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+
 # Reason: after the emulator tests, so they never wait on hours of Fairphone builds
 devices:
   extends: .build-host

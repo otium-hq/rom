@@ -8,6 +8,7 @@ local: &default
     branch: lineage-24.0
     target: sdk_phone_x86_64        # the emulator image
     devices: [FP5, FP6]             # the phones we build nightly, signed with our keys
+    keys_subject: /O=OTIUM/CN=OTIUM OS  # our signing certs' subject, fixed once phones trust them
     device_variant: userdebug
     variant: eng
     with_gms: true                  # microG: GmsCore, GsfProxy, FakeStore, F-Droid (manifests/microg.xml)

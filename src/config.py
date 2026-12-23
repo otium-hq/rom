@@ -27,6 +27,7 @@ class RomConfig(BaseModel):
     branch: str
     target: str
     devices: list[str]
+    keys_subject: str
     device_variant: str
     variant: str
     with_gms: bool

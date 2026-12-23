@@ -10,9 +10,10 @@
 | `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3, openclaw-android and KernelSU-Next, pinned by tag) |
 | `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
 | `kernel/` | `build.sh`: the emulator kernel with KernelSU-Next built in (device kernels build inside the ROM build, see [Root](#root)) |
+| `keys/` | `make.sh`: our signing keys, made once with Lineage's key template (see [Signing](#signing)) |
 | `node/` | Node.js cross-built for Android (x86_64 and arm64), for the OpenClaw node |
 | `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
-| `src/` | the stages (`kernel`, `node`, `rom`, `devices`, `release`) and their unit tests |
+| `src/` | the stages (`kernel`, `node`, `rom`, `keys`, `devices`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |
 | `cfg.yml` | config; `beta` is the build host |
 
@@ -89,9 +90,11 @@ one `ksud` and one App Profile serve them all. It needs `CONFIG_KPROBES`. Of Lin
 
 ## Signing
 
-Lineage's own key template (`lineage/scripts/lineage-priv-template`). Its `keys.sh` makes the
-release, platform, APEX and AVB keys once, into `/srv/rom/keys` on the build host,
-and the device build mounts that dir at `vendor/lineage-priv/keys`. Lineage's `common.mk` includes
+Lineage's own key template (`lineage/scripts/lineage-priv-template`). The `keys` CI job, run once by
+hand, has its `keys.sh` make the release, platform, APEX and AVB keys into `/srv/rom/keys` on the
+build host, with our subject (`rom.keys_subject`) in place of the template's Android one. It refuses
+when the keys exist, and installs them only when every key is there. The device build mounts that
+dir at `vendor/lineage-priv/keys`. Lineage's `common.mk` includes
 its `keys.mk`, so every APK and APEX is signed with our keys and the AVB key signs vbmeta. The
 builder's `SIGN_BUILDS` stays off.
 
@@ -113,6 +116,7 @@ runner (`docker`, `kvm`), 40 GB RAM for the build plus swap.
 ENV=beta uv run poe kernel       # the emulator kernel with KernelSU-Next -> /srv/rom/kernel/out
 ENV=beta uv run poe node         # Node.js for Android, x86_64 + arm64 -> /srv/rom/node/out
 ENV=beta uv run poe rom          # the emulator image: Lineage + microG + vendor/otium + that kernel -> /srv/rom/zips
+ENV=beta uv run poe keys         # once, ever: the signing keys -> /srv/rom/keys (refuses if they exist)
 ENV=beta uv run poe devices      # rom.devices, rooted and signed (needs /srv/rom/keys) -> /srv/rom/zips/<codename>
 ENV=beta uv run poe integration  # boot it in the emulator
 ```
