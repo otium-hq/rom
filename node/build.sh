@@ -44,6 +44,19 @@ old = "#if defined(__POSIX__) && !defined(__ANDROID__) && !defined(__CloudABI__)
 assert text.count(old) == 1, "node_internals.h credentials guard moved"
 open(path, "w").write(text.replace(old, "#if defined(__POSIX__) && !defined(__CloudABI__)\n#define NODE_IMPLEMENTS_POSIX_CREDENTIALS 1\n"))
 PY
+# Reason: on arm64 zlib's cpu_features.c calls the NDK's android_getCpuFeatures, but gyp only adds
+# its header dir, so every link with zlib fails; compile the NDK's cpu-features.c into zlib the
+# way nodejs/node#65773 does, until that lands
+printf '#include <cpu-features.c>\n' > deps/zlib/android-cpu-features.c
+python3 - deps/zlib/zlib.gyp <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+anchor = "            # Incorporate optimizations where possible.\n"
+assert text.count(anchor) == 1, "zlib.gyp optimizations block moved"
+android = "            ['OS==\"android\"', {\n              'sources': [ '<(ZLIB_ROOT)/android-cpu-features.c' ],\n            }],\n"
+open(path, "w").write(text.replace(anchor, android + anchor))
+PY
 # Reason: Android doesn't ship libc++_shared.so, so link libc++ statically (Node's --partly-static);
 # android-configure calls ./configure with fixed flags, so add it there
 python3 - android_configure.py <<'PY'
