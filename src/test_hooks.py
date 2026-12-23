@@ -25,7 +25,7 @@ def _tree(top: Path) -> Path:
     soong = top / "build" / "soong" / "soong_ui.bash"
     soong.parent.mkdir(parents=True)
     soong.write_text(
-        f'#!/bin/bash\n[ "$*" = "--dumpvar-mode TARGET_KERNEL_SOURCE" ] && echo {KERNEL}\n'
+        f'#!/usr/bin/env bash\n[ "$*" = "--dumpvar-mode TARGET_KERNEL_SOURCE" ] && echo {KERNEL}\n'
     )
     soong.chmod(0o755)
     (top / "vendor" / "otium-src" / "KernelSU-Next" / "kernel").mkdir(parents=True)

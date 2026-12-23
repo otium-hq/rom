@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Builder hook: runs after breakfast with the build env set. $1 is the device codename.
 # Builds the emulator image (the builder's mka only makes flashable zips).
 set -euo pipefail

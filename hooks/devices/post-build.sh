@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Builder hook: runs after each device's build ($1 codename, $2 whether it built, $3 branch).
 # Undoes pre-build.sh, so the next repo sync finds the kernel exactly as Lineage ships it.
 set -euo pipefail

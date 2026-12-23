@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Builder hook: runs after breakfast with the build env set. $1 is the device codename.
 # Puts KernelSU-Next (pinned in manifests/otium.xml) into the device's kernel source, the way its
 # own setup.sh does, so the kernel Lineage builds has root built in. post-build.sh takes it out.
