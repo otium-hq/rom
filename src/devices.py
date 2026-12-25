@@ -1,10 +1,13 @@
 import logging
+from collections import deque
 from pathlib import Path
 
 from src.config import Config
 from src.kernel import Runner
 from src.keys import keys_dir
 from src.rom import branch_dir, builder_env, builder_mounts, docker_run, run_builder
+
+LOG_LINES = 100
 
 
 def device_command(config: Config) -> list[str]:
@@ -46,17 +49,22 @@ def build_devices(config: Config, run: Runner) -> list[Path]:
     before = {codename: _zips(config, codename) for codename in config.rom.devices}
     run_builder(config, run, device_command(config))
     zips = []
+    failed = []
     for codename in config.rom.devices:
         built = [
             z
             for z, mtime in _zips(config, codename).items()
             if before[codename].get(z) != mtime
         ]
-        if not built:
-            raise FileNotFoundError(
-                f"{codename} made no zip; see {config.rom.dir}/logs"
-            )
-        zips.append(max(built, key=lambda z: z.stat().st_mtime))
+        if built:
+            zips.append(max(built, key=lambda z: z.stat().st_mtime))
+        else:
+            failed.append(codename)
+            _print_log_end(config, codename)
+    if failed:
+        raise FileNotFoundError(
+            f"{', '.join(failed)} made no zip; see {config.rom.dir}/logs"
+        )
     logging.info("built %s", ", ".join(map(str, zips)))
     return zips
 
@@ -67,3 +75,13 @@ def _zips(config: Config, codename: str) -> dict[Path, float]:
         z: z.stat().st_mtime
         for z in (config.rom.dir / "zips" / codename).glob(f"lineage-*-{codename}.zip")
     }
+
+
+def _print_log_end(config: Config, codename: str) -> None:
+    """Logs the last LOG_LINES lines of the device's newest build log, if it has one."""
+    logs = (config.rom.dir / "logs" / codename).glob("*.log")
+    # Reason: a build that died in the sync may have no log of its own; that mustn't hide the real error
+    for log in sorted(logs, key=lambda f: f.stat().st_mtime)[-1:]:
+        with log.open(errors="replace") as file:
+            end = "".join(deque(file, LOG_LINES))
+        logging.error("%s failed, the end of %s:\n%s", codename, log, end)

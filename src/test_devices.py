@@ -111,6 +111,24 @@ class TestBuildDevices:
         with pytest.raises(FileNotFoundError):
             build_devices(config, _builds(config, ["FP5"]))
 
+    def test_prints_the_end_of_each_failed_devices_log(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """The logs live only on the build host, so the job has to show why a device failed."""
+        # arrange
+        config = _config(tmp_path)
+        for codename in DEVICES:
+            log = tmp_path / "logs" / codename / f"{codename}.log"
+            log.parent.mkdir(parents=True)
+            log.write_text("".join(f"{codename} line {n}\n" for n in range(1, 151)))
+        # act
+        with pytest.raises(FileNotFoundError):
+            build_devices(config, lambda _cmd: None)
+        # assert
+        lines = caplog.text.splitlines()
+        actual = [line for line in lines if " line " in line]
+        assert actual == [f"{c} line {n}" for c in DEVICES for n in range(51, 151)]
+
     def test_a_stale_zip_does_not_pass(self, tmp_path: Path) -> None:
         """A zip left by an earlier night doesn't count as this build's."""
         # arrange
