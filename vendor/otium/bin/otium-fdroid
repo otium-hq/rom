@@ -1,0 +1,11 @@
+#!/system/bin/sh
+# Once per phone: lets F-Droid install apps (its "install unknown apps" switch) and starts it, since a
+# preinstalled app stays stopped, with no background updates, until something opens it.
+# Reason: once, so the owner can turn the switch off again. $1 keeps the mark that it's done.
+set -eu
+
+[ -e "$1/fdroid-started" ] && exit 0
+cmd appops set org.fdroid.fdroid REQUEST_INSTALL_PACKAGES allow
+# F-Droid's own activity for setup wizards: updates the repos and closes itself
+am start -n org.fdroid.fdroid/org.fdroid.ui.repositories.UpdateRepoActivity -a org.fdroid.action.UPDATE_REPOS
+touch "$1/fdroid-started"

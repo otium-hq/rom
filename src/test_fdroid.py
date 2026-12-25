@@ -54,3 +54,15 @@ def test_setup_gets_exactly_two_privileged_permissions() -> None:
             "android.permission.WRITE_SECURE_SETTINGS",
         ]
     }
+
+
+def test_fdroid_owns_setups_updates() -> None:
+    """A preinstalled app has no installer on record, so F-Droid would ask before each setup update."""
+    # arrange
+    path = ETC / "sysconfig-run.otium.setup.xml"
+    # act
+    root = ET.parse(path).getroot()  # noqa: S314  # nosec B314  # our own file
+    # assert
+    actual = (root.tag, [(e.tag, e.attrib) for e in root])
+    owner = {"package": "run.otium.setup", "installer": "org.fdroid.fdroid"}
+    assert actual == ("config", [("update-ownership", owner)])

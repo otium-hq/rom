@@ -1,0 +1,22 @@
+#!/system/bin/sh
+# Makes setup the device owner and opens it, on a phone that has no owner yet.
+set -eu
+
+TRIES=60 # 2 s apart
+
+# Reason: tests that need another owner boot the emulator with androidboot.otium.owner=none
+[ "$(getprop ro.boot.otium.owner)" = none ] && exit 0
+case "$(cmd device_policy list-owners)" in *,DeviceOwner*) exit 0 ;; esac
+
+# Reason: Android refuses until it has counted the accounts, some seconds after boot
+n=1
+until out=$(cmd device_policy set-device-owner run.otium.setup/.AdminReceiver 2>&1); do
+    if [ "$n" -ge "$TRIES" ]; then
+        log -p e -t otium-setup-owner "gave up after $n tries, next one at the next boot: $out"
+        exit 1
+    fi
+    n=$((n + 1))
+    sleep 2
+done
+log -t otium-setup-owner "setup is the device owner after $n tries"
+am start -n run.otium.setup/.MainActivity

@@ -21,7 +21,11 @@ PRODUCT_PACKAGES += OtiumSetup
 PRODUCT_COPY_FILES += \
     vendor/extra/etc/privapp-permissions-run.otium.setup.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-run.otium.setup.xml \
     vendor/extra/etc/additional_repos.json:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/org.fdroid.fdroid/additional_repos.json \
-    vendor/extra/init/otium-fdroid.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-fdroid.rc
+    vendor/extra/etc/sysconfig-run.otium.setup.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/sysconfig/run.otium.setup.xml \
+    vendor/extra/bin/otium-fdroid:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-fdroid \
+    vendor/extra/init/otium-fdroid.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-fdroid.rc \
+    vendor/extra/bin/otium-setup-owner:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-setup-owner \
+    vendor/extra/init/otium-setup-owner.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-setup-owner.rc
 
 # Phone sudo's zero-tap safe settings, built from manifests/otium.xml's pinned source
 PRODUCT_PACKAGES += otium-settings

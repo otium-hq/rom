@@ -1,0 +1,10 @@
+# setup becomes the device owner on a new phone's first boot, and opens
+service otium_setup_owner /system_ext/bin/otium-setup-owner
+    user root
+    group root
+    seclabel u:r:ksu:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start otium_setup_owner

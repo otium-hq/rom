@@ -7,6 +7,8 @@ from testcontainers.core.container import DockerContainer
 from src.config import Config
 from tests.conftest import adb_shell
 
+# Reason: the script waits for Android's account check, ~6 s after boot_completed, and may retry for 2 min
+OWNER_TIMEOUT_S: Final = 130
 APPOP_TIMEOUT_S: Final = 10
 
 
@@ -54,3 +56,34 @@ class TestFdroid:
         # assert
         assert "versionName=2." in dump, dump
         assert "android.permission.INSTALL_PACKAGES" not in dump, dump
+
+    def test_fdroid_has_run_once(self, emulator: DockerContainer) -> None:
+        """A preinstalled app is stopped until it's opened, and a stopped F-Droid updates nothing."""
+        # arrange
+        deadline = time.monotonic() + APPOP_TIMEOUT_S
+        # act / assert
+        while "stopped=true" in adb_shell(
+            emulator, "dumpsys", "package", "org.fdroid.fdroid"
+        ):
+            assert time.monotonic() < deadline, "F-Droid was never started"
+            time.sleep(1)
+
+    def test_fdroid_owns_setups_updates(self, emulator: DockerContainer) -> None:
+        """So setup's own updates need no tap either."""
+        # arrange
+        expected = "updateOwnerPackageName=org.fdroid.fdroid"
+        # act
+        dump = adb_shell(emulator, "dumpsys", "package", "run.otium.setup")
+        # assert
+        assert expected in dump, dump
+
+    def test_setup_is_the_device_owner(self, emulator: DockerContainer) -> None:
+        """setup does nothing on a phone it doesn't own."""
+        # arrange
+        deadline = time.monotonic() + OWNER_TIMEOUT_S
+        # act / assert
+        while "run.otium.setup/.AdminReceiver,DeviceOwner" not in adb_shell(
+            emulator, "dpm", "list-owners"
+        ):
+            assert time.monotonic() < deadline, "setup never became the device owner"
+            time.sleep(1)

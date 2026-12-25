@@ -23,13 +23,20 @@ def config() -> Config:
 
 
 @pytest.fixture(scope="session")
-def emulator(config: Config) -> Iterator[DockerContainer]:
+def emulator_args() -> list[str]:
+    """Extra emulator flags; a suite's own conftest overrides them."""
+    return []
+
+
+@pytest.fixture(scope="session")
+def emulator(config: Config, emulator_args: list[str]) -> Iterator[DockerContainer]:
     """The built image, booted in the emulator container; yields once boot completes."""
     image = image_path(config)
     with (
         DockerImage(path=ROOT / "tests" / "emulator", tag="rom-emulator") as built,
         DockerContainer(str(built))
         .with_volume_mapping(image, "/image.zip")
+        .with_command(emulator_args)
         .with_kwargs(devices=["/dev/kvm"]) as container,
     ):
         deadline = time.monotonic() + config.emulator.boot_timeout_s

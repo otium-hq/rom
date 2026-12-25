@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lets F-Droid update setup without asking. Counts only when Android first sees setup, on a new phone. -->
+<config>
+    <update-ownership package="run.otium.setup" installer="org.fdroid.fdroid"/>
+</config>

@@ -63,6 +63,12 @@ def device_apks() -> bytes:
 
 
 @pytest.fixture(scope="session")
+def emulator_args() -> list[str]:
+    """Keeps the image from making setup the device owner, since the device helper needs to be."""
+    return ["-append-userspace-opt", "androidboot.otium.owner=none"]
+
+
+@pytest.fixture(scope="session")
 def certs(config: Config, tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The throwaway CA and the 10.0.2.2 server cert (services/certs.sh)."""
     out = tmp_path_factory.mktemp("certs")
