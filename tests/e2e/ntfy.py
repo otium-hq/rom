@@ -34,7 +34,7 @@ def ntfy(
     ) as container:
         instrument(phone, "configureNtfy", serverUrl=NTFY_URL)
         # Reason: a never-launched app is in the stopped state and ignores UnifiedPush registration
-        adb_shell(phone, "monkey", "-p", "io.heckel.ntfy", "1")
+        adb_shell(phone, "monkey", "-p", "run.otium.ntfy", "1")
         yield container
 
 

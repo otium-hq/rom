@@ -52,14 +52,14 @@ class TestBoot:
         with MATCH_SYSTEM_ONLY), and ours come from F-Droid; ntfy stands in for the list.
         """
         # arrange
-        ntfy = next(a for a in config.e2e.apks if "io.heckel.ntfy" in a.url)
+        ntfy = next(a for a in config.e2e.apks if "run.otium.ntfy" in a.url)
         install_apk(emulator, cached(ntfy, config.e2e.apk_cache))
         uid = adb_shell(
-            emulator, "pm", "list", "packages", "-U", "io.heckel.ntfy"
+            emulator, "pm", "list", "packages", "-U", "run.otium.ntfy"
         ).split("uid:")[1]
         deadline = time.monotonic() + ALLOWLIST_TIMEOUT_S
         # act
-        while "io.heckel.ntfy" not in adb_shell(
+        while "run.otium.ntfy" not in adb_shell(
             emulator, "dumpsys", "deviceidle", "whitelist"
         ):
             assert time.monotonic() < deadline, "ntfy never reached the Doze allowlist"

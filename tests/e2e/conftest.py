@@ -19,7 +19,7 @@ from tests.e2e.phone import DEVICE, install_apk, install_device_apks, instrument
 
 # Reason: setup grants the apps' permissions on a real phone; here the device helper does it in its place
 APPS_UNDER_TEST: Final = [
-    "io.heckel.ntfy",
+    "run.otium.ntfy",
     "org.unifiedpush.example",
     "io.element.android.x",
     "com.fsck.k9",

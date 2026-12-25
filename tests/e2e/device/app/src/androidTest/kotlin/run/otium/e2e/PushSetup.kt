@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val NTFY = "io.heckel.ntfy"
+private const val NTFY = "run.otium.ntfy"
 private const val EXAMPLE = "org.unifiedpush.example"
 const val ELEMENT_X = "io.element.android.x"
 private const val K9 = "com.fsck.k9"

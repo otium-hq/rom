@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Reason: Android 11+ hides other apps unless declared; the steps launch these and grantPermissions reads their permissions -->
     <queries>
-        <package android:name="io.heckel.ntfy" />
+        <package android:name="run.otium.ntfy" />
         <package android:name="org.unifiedpush.example" />
         <package android:name="io.element.android.x" />
         <package android:name="com.fsck.k9" />

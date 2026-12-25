@@ -1,5 +1,5 @@
 # Push apps exempt from Doze and background network limits, one package per line
-io.heckel.ntfy
+run.otium.ntfy
 io.homeassistant.companion.android.minimal
 com.fsck.k9
 su.mya.sms_matrix
