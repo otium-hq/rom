@@ -5,7 +5,7 @@ from testcontainers.core.container import DockerContainer
 
 from src.config import Config
 from tests.conftest import adb_shell
-from tests.e2e.apks import cached
+from src.apks import cached
 from tests.e2e.phone import install_apk
 
 # Reason: the allowlister reacts to PackageManager's commit (~0.3 s on the emulator); 10 s is ample

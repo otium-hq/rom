@@ -1,4 +1,4 @@
-"""Pinned APKs for the apps under test, fetched once into a host cache and checked against their sha256."""
+"""Pinned APKs, fetched once into a host cache and checked against their sha256."""
 
 import hashlib
 import shutil
@@ -29,9 +29,10 @@ def cached(apk: ApkConfig, cache: Path) -> Path:
         partial = path.with_suffix(".part")
         assert apk.url.startswith("https://"), apk.url
         # Reason: S310 guards against file: and custom schemes; the assert above allows https only
-        response = urllib.request.urlopen(apk.url)  # noqa: S310
+        response = urllib.request.urlopen(apk.url)  # noqa: S310  # nosec B310
         with response, partial.open("wb") as file:
             shutil.copyfileobj(response, file)
         partial.rename(path)
-    assert sha256(path) == apk.sha256, f"{apk.url} doesn't match its pinned sha256"
+    if sha256(path) != apk.sha256:
+        raise ValueError(f"{apk.url} doesn't match its pinned sha256")
     return path

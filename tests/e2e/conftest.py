@@ -13,7 +13,7 @@ from testcontainers.core.image import DockerImage
 
 from src.config import Config, load_config
 from tests.conftest import adb_shell
-from tests.e2e.apks import cached
+from src.apks import cached
 from tests.e2e.netns import E2E, wait_until
 from tests.e2e.phone import DEVICE, install_apk, install_device_apks, instrument
 
