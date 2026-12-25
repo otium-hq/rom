@@ -1,7 +1,7 @@
 local: &default
   log_level: INFO
   product: otium                    # vendor/<product> is mounted at vendor/extra, Lineage's overlay seam
-  rom: &rom
+  rom:
     dir: /srv/rom                   # src, ccache, zips and logs live here on the build host
     # microG's builder: syncs, signs and packages Lineage; its hooks run ours
     image: lineageos4microg/docker-lineage-cicd@sha256:6ea16521f4a4a98ebd84291a182243eed744c3138b352f4139d96ceb6c0ee5e8
@@ -53,9 +53,6 @@ local: &default
     delivery_timeout_s: 30
 beta:                               # CI on the build host
   <<: *default
-  rom:
-    <<: *rom
-    pause: [comfyui-comfyui-1]      # the build host's heavy containers; soong needs their RAM
   e2e:
     <<: *e2e
     apk_cache: /srv/rom/e2e-apks

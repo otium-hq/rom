@@ -46,6 +46,22 @@ class TestBuildRom:
             ["docker", "start"],
         ]
 
+    def test_the_build_host_pauses_nothing(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """`docker stop` fails on a container the build host doesn't have, and with it the whole build."""
+        # arrange
+        monkeypatch.setenv("ENV", "beta")
+        config = load_config()
+        config.rom.dir = tmp_path
+        built_node(config)
+        calls: list[list[str]] = []
+        # act
+        with pytest.raises(FileNotFoundError):
+            build_rom(config, calls.append)
+        # assert
+        assert [c[:2] for c in calls] == [["docker", "run"]]
+
     def test_fails_without_an_image(self, tmp_path: Path) -> None:
         """A build that exits 0 but leaves no image fails, and paused containers still start."""
         # arrange
