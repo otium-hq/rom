@@ -74,7 +74,7 @@ def docker_run(
 
 
 def run_builder(config: Config, run: Runner, cmd: list[str]) -> None:
-    """Run a builder command, pausing heavy containers around it.
+    """Run a builder command.
 
     Raises FileNotFoundError, before running anything, when an arch's Node or setup is missing.
     """
@@ -88,13 +88,7 @@ def run_builder(config: Config, run: Runner, cmd: list[str]) -> None:
         raise FileNotFoundError(f"{setup_apk(config)}: stage setup first")
     for name in ["src", "ccache", "zips", "logs", "tmp"]:
         (config.rom.dir / name).mkdir(parents=True, exist_ok=True)
-    for name in config.rom.pause:
-        run(["docker", "stop", name])
-    try:
-        run(cmd)
-    finally:
-        for name in config.rom.pause:
-            run(["docker", "start", name])
+    run(cmd)
 
 
 def builder_command(config: Config) -> list[str]:

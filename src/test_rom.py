@@ -20,64 +20,34 @@ def staged(config: Config) -> None:
 
 
 class TestBuildRom:
-    """build_rom pauses heavy containers around the builder and checks its image."""
+    """build_rom runs the builder and checks its image."""
 
-    def test_pauses_containers_around_the_build(self, tmp_path: Path) -> None:
-        """Paused containers stop before the build and start after it."""
+    def test_returns_the_image(self, tmp_path: Path) -> None:
+        """A build that made the image returns it."""
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
         staged(config)
-        config.rom.pause = ["heavy-1"]
-        calls: list[list[str]] = []
+        image = tmp_path / "zips" / config.rom.target / f"{config.rom.target}.zip"
 
-        def run(cmd: list[str]) -> None:
-            calls.append(cmd)
-            if cmd[:2] == ["docker", "run"]:
-                image = (
-                    tmp_path / "zips" / config.rom.target / f"{config.rom.target}.zip"
-                )
-                image.parent.mkdir(parents=True)
-                image.touch()
+        def run(_cmd: list[str]) -> None:
+            image.parent.mkdir(parents=True)
+            image.touch()
 
         # act
-        build_rom(config, run)
+        actual = build_rom(config, run)
         # assert
-        assert [c[:2] for c in calls] == [
-            ["docker", "stop"],
-            ["docker", "run"],
-            ["docker", "start"],
-        ]
-
-    def test_the_build_host_pauses_nothing(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """`docker stop` fails on a container the build host doesn't have, and with it the whole build."""
-        # arrange
-        monkeypatch.setenv("ENV", "beta")
-        config = load_config()
-        config.rom.dir = tmp_path
-        staged(config)
-        calls: list[list[str]] = []
-        # act
-        with pytest.raises(FileNotFoundError):
-            build_rom(config, calls.append)
-        # assert
-        assert [c[:2] for c in calls] == [["docker", "run"]]
+        assert actual == image
 
     def test_fails_without_an_image(self, tmp_path: Path) -> None:
-        """A build that exits 0 but leaves no image fails, and paused containers still start."""
+        """A build that exits 0 but leaves no image fails."""
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
         staged(config)
-        config.rom.pause = ["heavy-1"]
-        calls: list[list[str]] = []
-        # act
+        # act / assert
         with pytest.raises(FileNotFoundError):
-            build_rom(config, calls.append)
-        # assert
-        assert calls[-1] == ["docker", "start", "heavy-1"]
+            build_rom(config, lambda _cmd: None)
 
     def test_a_stale_image_does_not_pass(self, tmp_path: Path) -> None:
         """An image left by an earlier build doesn't count as this build's."""

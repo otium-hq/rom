@@ -17,7 +17,6 @@ local: &default
     memory: 40g
     memory_swap: 72g
     jobs: 12
-    pause: []                       # containers stopped while the ROM builds, started after
   kernel:
     image: ubuntu:24.04             # ships `repo` (universe); Debian main does not
     manifest_branch: common-android16-6.12

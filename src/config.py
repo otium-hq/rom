@@ -34,7 +34,6 @@ class RomConfig(BaseModel):
     memory: str
     memory_swap: str
     jobs: int
-    pause: list[str]
 
 
 class KernelConfig(BaseModel):
