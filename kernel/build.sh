@@ -1,8 +1,8 @@
 #!/bin/bash
 # Kernel recipe, run as root in a plain Ubuntu container with /src (kernel source),
 # /out (result) and /recipe (this dir). Builds the emulator kernel from source with KernelSU-Next
-# compiled in, and lays out /out like prebuilts/qemu-kernel/x86_64/$KERNEL_USE, which the ROM
-# build mounts over.
+# compiled in, and lays out /out like prebuilts/qemu-kernel/x86_64/$KERNEL_USE, which hooks/emulator
+# copies into the ROM tree.
 set -euxo pipefail
 # Reason: the same tag manifests/otium.xml pins for the device kernels
 KSU_REF=v3.4.2

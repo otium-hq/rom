@@ -99,13 +99,14 @@ def builder_command(config: Config) -> list[str]:
     mounts = builder_mounts(config, "emulator")
     kernel = kernel_out(config)
     if (kernel / f"kernel-{config.kernel.kernel_use}").exists():
-        # Reason: goldfish's KERNEL_ARTIFACTS_PATH is fixed (:=), so our kernel replaces it by mount
-        prebuilt = f"prebuilts/qemu-kernel/x86_64/{config.kernel.kernel_use}"
-        mounts[kernel] = f"/srv/src/{branch_dir(config)}/{prebuilt}:ro"
+        # Reason: not mounted over goldfish's prebuilt: that's inside an upstream repo, whose first
+        # checkout would fail on it. hooks/emulator/pre-build.sh copies it there after the sync
+        mounts[kernel] = f"/srv/src/{branch_dir(config)}/vendor/otium-kernel:ro"
     env = {
         **builder_env(config),
         "DEVICE_LIST": rom.target,
         "BUILD_TYPE": rom.variant,
+        "KERNEL_USE": config.kernel.kernel_use,
         # Reason: TheMuppets has no blobs for the emulator
         "INCLUDE_PROPRIETARY": "false",
         # Reason: the emulator isn't flashable, so hooks/emulator/pre-build.sh builds its image instead of bacon

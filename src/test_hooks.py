@@ -4,7 +4,7 @@ from pathlib import Path
 
 from src.config import ROOT
 
-HOOKS = ROOT / "hooks" / "devices"
+HOOKS = ROOT / "hooks"
 KERNEL = "kernel/vendor/dev"
 MAKEFILE = "obj-y += base/\n"
 KCONFIG = 'menu "Device Drivers"\nsource "drivers/base/Kconfig"\nendmenu\n'
@@ -53,9 +53,9 @@ class TestKernelSuHook:
         """Run twice (a crashed build, then a rerun), the kernel still sees KernelSU-Next exactly once."""
         # arrange
         drivers = _tree(tmp_path)
-        _hook(tmp_path, "pre-build.sh", "dev", "lineage-24.0")
+        _hook(tmp_path, "devices/pre-build.sh", "dev", "lineage-24.0")
         # act
-        _hook(tmp_path, "pre-build.sh", "dev", "lineage-24.0")
+        _hook(tmp_path, "devices/pre-build.sh", "dev", "lineage-24.0")
         # assert
         actual = (
             (drivers / "kernelsu").resolve(),
@@ -76,7 +76,7 @@ class TestKernelSuHook:
         # arrange
         drivers = _tree(tmp_path)
         # act
-        _hook(tmp_path, "pre-build.sh", "dev", "lineage-24.0")
+        _hook(tmp_path, "devices/pre-build.sh", "dev", "lineage-24.0")
         # assert
         assert (drivers / "Kconfig").read_text().splitlines()[-2:] == [
             'source "drivers/kernelsu/Kconfig"',
@@ -87,8 +87,53 @@ class TestKernelSuHook:
         """The next night's repo sync finds the kernel exactly as Lineage ships it."""
         # arrange
         _tree(tmp_path)
-        _hook(tmp_path, "pre-build.sh", "dev", "lineage-24.0")
+        _hook(tmp_path, "devices/pre-build.sh", "dev", "lineage-24.0")
         # act
-        _hook(tmp_path, "post-build.sh", "dev", "true", "lineage-24.0")
+        _hook(tmp_path, "devices/post-build.sh", "dev", "true", "lineage-24.0")
         # assert
         assert _git(tmp_path / KERNEL, "status", "--porcelain", "--ignored") == ""
+
+
+class TestEmulatorKernelHook:
+    """pre-build.sh swaps goldfish's prebuilt kernel for ours; post-build.sh puts it back."""
+
+    def test_our_kernel_is_built_in_then_taken_out(self, tmp_path: Path) -> None:
+        """The image build sees only our kernel dir, and the next repo sync finds upstream's."""
+        # arrange
+        prebuilts = tmp_path / "prebuilts" / "qemu-kernel"
+        upstream = prebuilts / "x86_64" / "6.12"
+        upstream.mkdir(parents=True)
+        (upstream / "kernel-6.12").write_text("upstream")
+        (upstream / "old.ko").touch()
+        _git(prebuilts, "init", "-q")
+        _git(prebuilts, "add", ".")
+        _git(
+            prebuilts, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "b"
+        )
+        ours = tmp_path / "vendor" / "otium-kernel"
+        ours.mkdir(parents=True)
+        (ours / "kernel-6.12").write_text("ours")
+        soong = tmp_path / "build" / "soong" / "soong_ui.bash"
+        soong.parent.mkdir(parents=True)
+        # Reason: failing here ends the hook before it writes to /srv/zips
+        soong.write_text(f"#!/usr/bin/env bash\ncd {upstream} && cat * && ls\nexit 9\n")
+        soong.chmod(0o755)
+        env = {
+            **os.environ,
+            "ANDROID_BUILD_TOP": str(tmp_path),
+            "MKA_JOBS": "1",
+            "KERNEL_USE": "6.12",
+        }
+        # act
+        build = subprocess.run(  # noqa: S603, PLW1510
+            [str(HOOKS / "emulator/pre-build.sh"), "sdk"],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        subprocess.run(  # noqa: S603
+            [str(HOOKS / "emulator/post-build.sh"), "sdk"], env=env, check=True
+        )
+        # assert
+        assert (build.returncode, build.stdout) == (9, "ourskernel-6.12\n")
+        assert _git(prebuilts, "status", "--porcelain", "--ignored") == ""

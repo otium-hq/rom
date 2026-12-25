@@ -89,19 +89,18 @@ class TestBuildRom:
         with pytest.raises(FileNotFoundError):
             build_rom(config, lambda _cmd: None)
 
-    def test_mounts_the_built_kernel_over_the_prebuilt(self, tmp_path: Path) -> None:
-        """A built kernel replaces goldfish's prebuilt one by mount, not by editing upstream."""
+    def test_mounts_the_built_kernel_beside_upstream(self, tmp_path: Path) -> None:
+        """A mount inside an upstream repo would fail its first checkout, so the hook copies it from here."""
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
         out = kernel_out(config)
         out.mkdir(parents=True)
         (out / f"kernel-{config.kernel.kernel_use}").touch()
-        prebuilt = f"/srv/src/LINEAGE_24_0/prebuilts/qemu-kernel/x86_64/{config.kernel.kernel_use}"
         # act
         cmd = builder_command(config)
         # assert
-        assert f"{out}:{prebuilt}:ro" in cmd
+        assert f"{out}:/srv/src/LINEAGE_24_0/vendor/otium-kernel:ro" in cmd
 
     def test_refuses_to_build_without_node(self, tmp_path: Path) -> None:
         """The ROM ships Node in system_ext, so a build missing any arch's binary stops first."""
