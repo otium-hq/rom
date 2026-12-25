@@ -9,6 +9,7 @@ from src.keys import make_keys
 from src.node import build_node
 from src.release import GitlabEnv, publish
 from src.rom import build_rom
+from src.setup_app import stage_setup
 
 
 def run(cmd: list[str]) -> None:
@@ -28,10 +29,12 @@ def main() -> None:
         case ["node"]:
             build_node(config, run)
         case ["rom"]:
+            stage_setup(config)
             build_rom(config, run)
         case ["keys"]:
             make_keys(config, run)
         case ["devices"]:
+            stage_setup(config)
             build_devices(config, run)
         case ["release"]:
             logging.info("released %s", publish(config, GitlabEnv.from_environ()))

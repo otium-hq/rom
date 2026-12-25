@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every privileged permission setup's APK asks for must be listed, or the phone won't boot
+     (ro.control_privapp_permissions=enforce). -->
+<permissions>
+    <privapp-permissions package="run.otium.setup">
+        <!-- installs apps in F-Droid's name, so F-Droid may update them without asking -->
+        <permission name="android.permission.INSTALL_PACKAGES"/>
+        <!-- turns on the agent's accessibility service -->
+        <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+    </privapp-permissions>
+</permissions>

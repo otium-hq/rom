@@ -6,14 +6,17 @@ from src.config import Config, load_config
 from src.kernel import kernel_out
 from src.node import node_binary, node_out
 from src.rom import build_rom, builder_command
+from src.setup_app import setup_apk, setup_out
 
 
-def built_node(config: Config) -> None:
-    """Fake a finished node stage, which the ROM build requires: a binary per arch."""
+def staged(config: Config) -> None:
+    """Fake what the ROM build requires: a Node binary per arch and setup's APK."""
     for arch in config.node.arches:
         node = node_binary(config, arch)
         node.parent.mkdir(parents=True)
         node.touch()
+    setup_apk(config).parent.mkdir(parents=True)
+    setup_apk(config).touch()
 
 
 class TestBuildRom:
@@ -24,7 +27,7 @@ class TestBuildRom:
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
-        built_node(config)
+        staged(config)
         config.rom.pause = ["heavy-1"]
         calls: list[list[str]] = []
 
@@ -54,7 +57,7 @@ class TestBuildRom:
         monkeypatch.setenv("ENV", "beta")
         config = load_config()
         config.rom.dir = tmp_path
-        built_node(config)
+        staged(config)
         calls: list[list[str]] = []
         # act
         with pytest.raises(FileNotFoundError):
@@ -67,7 +70,7 @@ class TestBuildRom:
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
-        built_node(config)
+        staged(config)
         config.rom.pause = ["heavy-1"]
         calls: list[list[str]] = []
         # act
@@ -81,7 +84,7 @@ class TestBuildRom:
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
-        built_node(config)
+        staged(config)
         stale = tmp_path / "zips" / config.rom.target / f"{config.rom.target}.zip"
         stale.parent.mkdir(parents=True)
         stale.touch()
@@ -107,7 +110,7 @@ class TestBuildRom:
         # arrange
         config = load_config()
         config.rom.dir = tmp_path
-        built_node(config)
+        staged(config)
         node_binary(config, config.node.arches[-1]).unlink()
         calls: list[list[str]] = []
         # act
@@ -115,6 +118,31 @@ class TestBuildRom:
             build_rom(config, calls.append)
         # assert
         assert calls == []
+
+    def test_refuses_to_build_without_setup(self, tmp_path: Path) -> None:
+        """Soong would only miss setup's APK an hour in, so the build stops first."""
+        # arrange
+        config = load_config()
+        config.rom.dir = tmp_path
+        staged(config)
+        setup_apk(config).unlink()
+        calls: list[list[str]] = []
+        # act
+        with pytest.raises(FileNotFoundError):
+            build_rom(config, calls.append)
+        # assert
+        assert calls == []
+
+    def test_mounts_setup(self, tmp_path: Path) -> None:
+        """setup's APK reaches the tree read-only, beside vendor/extra."""
+        # arrange
+        config = load_config()
+        config.rom.dir = tmp_path
+        expected = f"{setup_out(config)}:/srv/src/LINEAGE_24_0/vendor/otium-setup:ro"
+        # act
+        cmd = builder_command(config)
+        # assert
+        assert expected in cmd
 
     def test_mounts_the_node_runtime(self, tmp_path: Path) -> None:
         """The node stage's output reaches the tree read-only, beside vendor/extra."""

@@ -8,10 +8,11 @@
 | dir | what |
 |---|---|
 | `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3, openclaw-android and KernelSU-Next, pinned by tag) |
-| `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
+| `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, F-Droid allowed to update apps silently and preset with our repo, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
 | `kernel/` | `build.sh`: the emulator kernel with KernelSU-Next built in (device kernels build inside the ROM build, see [Root](#root)) |
 | `keys/` | `make.sh`: our signing keys, made once with Lineage's key template (see [Signing](#signing)) |
 | `node/` | Node.js cross-built for Android (x86_64 and arm64), for the OpenClaw node |
+| `setup/` | the module that puts setup's APK, pinned in `cfg.yml` and signed by our store, in `priv-app` |
 | `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
 | `src/` | the stages (`kernel`, `node`, `rom`, `keys`, `devices`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |

@@ -1,0 +1,16 @@
+// Copied beside setup.apk by src/setup_app.py; its privileged permissions are in
+// vendor/otium/etc/privapp-permissions-run.otium.setup.xml, on the same partition as they must be
+android_app_import {
+    name: "OtiumSetup",
+    apk: "setup.apk",
+    // Reason: installs the APK byte for byte. Re-zipping it breaks its v2 signature, and re-signed it
+    // could never update from our store
+    preprocessed: true,
+    privileged: true,
+    system_ext_specific: true,
+    // Reason: Soong checks these against the APK's manifest and preopts it with them
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+}

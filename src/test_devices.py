@@ -8,12 +8,13 @@ from src.config import ROOT, Config, load_config
 from src.devices import build_devices, device_command
 from src.kernel import Runner
 from src.node import node_binary
+from src.setup_app import setup_apk
 
 DEVICES = ["FP5", "FP6"]
 
 
 def _config(tmp_path: Path) -> Config:
-    """Config with a finished node stage and generated keys, ready to build the devices."""
+    """Config with a finished node stage, setup's APK and generated keys, ready to build the devices."""
     config = load_config()
     config.rom.dir = tmp_path
     config.rom.devices = list(DEVICES)
@@ -21,6 +22,8 @@ def _config(tmp_path: Path) -> Config:
         node = node_binary(config, arch)
         node.parent.mkdir(parents=True)
         node.touch()
+    setup_apk(config).parent.mkdir(parents=True)
+    setup_apk(config).touch()
     keys = tmp_path / "keys"
     keys.mkdir()
     (keys / "keys.mk").touch()

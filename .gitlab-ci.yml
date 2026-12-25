@@ -63,7 +63,7 @@ boot-test:
   stage: boot-test
   timeout: 1h
   script:
-    - uv run pytest -vv tests/test_boot.py tests/installer --junitxml=junit.xml
+    - uv run pytest -vv tests/test_boot.py tests/test_fdroid.py tests/installer --junitxml=junit.xml
   artifacts:
     when: always
     reports:

@@ -6,6 +6,7 @@ from pathlib import Path
 from src.config import ROOT, Config
 from src.kernel import Runner, kernel_out
 from src.node import node_binary, node_out
+from src.setup_app import setup_apk, setup_out
 
 BUILDER_NAME = "rom-build"
 
@@ -37,6 +38,7 @@ def builder_mounts(config: Config, hooks: str) -> dict[Path, str]:
         ROOT / "vendor" / config.product: f"{tree}/vendor/extra:ro",
         # Reason: beside vendor/extra, not in it: a read-only mount can't hold another mount point
         node_out(config): f"{tree}/vendor/otium-node:ro",
+        setup_out(config): f"{tree}/vendor/otium-setup:ro",
     }
 
 
@@ -74,7 +76,7 @@ def docker_run(
 def run_builder(config: Config, run: Runner, cmd: list[str]) -> None:
     """Run a builder command, pausing heavy containers around it.
 
-    Raises FileNotFoundError, before running anything, when an arch's Node is missing.
+    Raises FileNotFoundError, before running anything, when an arch's Node or setup is missing.
     """
     for arch in config.node.arches:
         node = node_binary(config, arch)
@@ -82,6 +84,8 @@ def run_builder(config: Config, run: Runner, cmd: list[str]) -> None:
             raise FileNotFoundError(
                 f"{node}: run the node stage first; the ROM ships it"
             )
+    if not setup_apk(config).exists():
+        raise FileNotFoundError(f"{setup_apk(config)}: stage setup first")
     for name in ["src", "ccache", "zips", "logs", "tmp"]:
         (config.rom.dir / name).mkdir(parents=True, exist_ok=True)
     for name in config.rom.pause:

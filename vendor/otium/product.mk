@@ -14,6 +14,15 @@ PRODUCT_COPY_FILES += \
 # otium-setup is the first-boot wizard; Android.bp says why this is an override
 PRODUCT_PACKAGES += otium-no-lineage-setup-wizard
 
+# setup from our store, privileged so it installs apps in F-Droid's name (setup stage, mounted at
+# vendor/otium-setup). F-Droid 2 itself comes from vendor/partner_gms; it gets our repo and may install apps.
+# Reason: partner_gms has microG's additional_repos.json in product; F-Droid reads every partition's
+PRODUCT_PACKAGES += OtiumSetup
+PRODUCT_COPY_FILES += \
+    vendor/extra/etc/privapp-permissions-run.otium.setup.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-run.otium.setup.xml \
+    vendor/extra/etc/additional_repos.json:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/org.fdroid.fdroid/additional_repos.json \
+    vendor/extra/init/otium-fdroid.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-fdroid.rc
+
 # Phone sudo's zero-tap safe settings, built from manifests/otium.xml's pinned source
 PRODUCT_PACKAGES += otium-settings
 

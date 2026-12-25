@@ -63,7 +63,7 @@ class EmulatorConfig(BaseModel):
 
 
 class ApkConfig(BaseModel):
-    """An APK the e2e suite installs, pinned by hash."""
+    """An APK we fetch, pinned by hash."""
 
     url: str
     sha256: str
@@ -91,6 +91,7 @@ class Config(BaseModel):
     rom: RomConfig
     kernel: KernelConfig
     node: NodeConfig
+    setup: ApkConfig
     emulator: EmulatorConfig
     e2e: E2eConfig
 

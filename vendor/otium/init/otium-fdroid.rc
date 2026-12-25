@@ -1,0 +1,11 @@
+# Lets F-Droid install apps (its "install unknown apps" switch), or its background updates do nothing.
+# Reason: root, since only the platform may change app-ops; F-Droid itself gets no INSTALL_PACKAGES
+service otium_fdroid_installs /system/bin/cmd appops set org.fdroid.fdroid REQUEST_INSTALL_PACKAGES allow
+    user root
+    group root
+    seclabel u:r:ksu:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start otium_fdroid_installs
