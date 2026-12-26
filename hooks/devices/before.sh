@@ -17,3 +17,6 @@ repo init --depth=1 -b "$1" -u https://github.com/LineageOS/android_kernel_googl
 # it. A download that broke off looks the same, so it starts over
 gki=.repo/projects/common/gki.git
 [ -f "$gki/shallow" ] || rm -rf "$gki" .repo/project-objects/kernel/common.git
+# Reason: breakfast also builds this kernel, and would download 500 MB of Google's prebuilt one that
+# pre-build.sh then replaces with ours
+echo 'build --nouse_prebuilt_kernel' > user.bazelrc

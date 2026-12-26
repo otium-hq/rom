@@ -67,3 +67,15 @@ class TestPixelKernelSync:
         _hook(tmp_path, "devices/before.sh", "lineage-24.0")
         # assert
         assert (gki.exists(), objects.exists()) == (finished, finished)
+
+    def test_breakfast_skips_googles_prebuilt_kernel(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Half a GB we'd download only for pre-build.sh to replace it."""
+        # arrange
+        _fake_repo(tmp_path, monkeypatch)
+        # act
+        _hook(tmp_path, "devices/before.sh", "lineage-24.0")
+        # assert
+        actual = (tmp_path / KERNEL / "user.bazelrc").read_text()
+        assert actual == "build --nouse_prebuilt_kernel\n"
