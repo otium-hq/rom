@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Builder hook: runs before each breakfast. $1 is the branch.
+# Breakfast syncs the Pixels' kernel tree with its whole history, an 8 GB download for
+# kernel/common alone. repo remembers the depth it's given here, so that sync turns shallow.
+set -euo pipefail
+kernel=$ANDROID_BUILD_TOP/out-kernel/google/gs-6.1
+if [ ! -d "$kernel/.repo" ]; then
+    # Reason: Lineage's build_kernel skips this part once .repo exists. Without its own copy of
+    # repo, the init below would find the parent's .repo and turn the Android tree into the kernel's
+    mkdir -p "$kernel/.repo"
+    cp -R "$ANDROID_BUILD_TOP/.repo/repo" "$kernel/.repo/repo"
+    touch "$kernel/.out-dir"
+fi
+cd "$kernel"
+repo init --depth=1 -b "$1" -u https://github.com/LineageOS/android_kernel_google_gs-6.1_manifest.git < /dev/null
+# Reason: repo leaves a clone without a shallow file at full history, as if someone had unshallowed
+# it. A download that broke off looks the same, so it starts over
+gki=.repo/projects/common/gki.git
+[ -f "$gki/shallow" ] || rm -rf "$gki" .repo/project-objects/kernel/common.git
