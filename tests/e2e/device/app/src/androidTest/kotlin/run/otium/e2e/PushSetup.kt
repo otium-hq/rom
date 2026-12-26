@@ -29,6 +29,7 @@ private const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWOR
 private const val HOME_ASSISTANT = "io.homeassistant.companion.android.minimal"
 // Reason: onboarding has a handful of Next screens; more than that means one stopped advancing
 private const val MAX_ONBOARDING_STEPS = 3
+private const val MAIL_LOOKUP_MS = 180_000L
 
 /** Device steps the host suite runs one at a time with `am instrument -e class PushSetup#<step>`. */
 @RunWith(AndroidJUnit4::class)
@@ -124,7 +125,9 @@ class PushSetup {
             } catch (_: StaleObjectException) {
             }
         }
-        val signedIn = device.wait(Until.hasObject(chats), UI_TIMEOUT_MS)
+        // Reason: its login screen can stay blank after the session is stored; a relaunch shows the next one
+        val signedIn = device.wait(Until.hasObject(chats), UI_TIMEOUT_MS) ||
+            launch(context, ELEMENT_X).wait(Until.hasObject(chats), UI_TIMEOUT_MS)
         // assert
         assertTrue("not signed in; ${appState(device)}\non screen:\n${screen(device)}", signedIn)
     }
@@ -151,7 +154,8 @@ class PushSetup {
         tap(device, By.text("Add an email account"))
         type(device, By.res("account_setup_email_address_input"), args.getString("email")!!)
         tap(device, By.res("account_setup_next_button"))
-        find(device, By.text("Configuration not found"))
+        // Reason: K-9 looks the address up online first, which takes minutes on a bad line
+        find(device, By.text("Configuration not found"), MAIL_LOOKUP_MS)
         tap(device, By.res("account_setup_next_button"))
         k9Server(device, server, "3143")
         scrollTo(device, field("Password"))
@@ -212,7 +216,8 @@ class PushSetup {
         tap(device, By.text("Got it"))
         find(device, By.textStartsWith("Let us help secure"))
         scrollTo(device, By.textStartsWith("Less secure"))
-        tap(device, By.textStartsWith("Less secure"))
+        // Reason: Next stays off until an option is picked
+        tapUntil(device, By.textStartsWith("Less secure"), By.enabled(true).clickable(true).hasDescendant(By.text("Next")))
         // Reason: onboarding is a chain of re-composing screens before the notifications prompt;
         // advance one settled Next at a time, waiting for either the next screen or the prompt
         val allowed = By.text("Allow notifications")

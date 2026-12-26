@@ -14,6 +14,7 @@ import java.io.ByteArrayOutputStream
 
 const val UI_TIMEOUT_MS = 30_000L
 private const val MAX_SWIPES = 5
+private const val TAP_SHOWS_MS = 3_000L
 private const val SWIPE_STEPS = 20
 
 /** Starts `packageName` fresh and returns the device to drive it with. */
@@ -60,9 +61,23 @@ private fun fresh(node: UiObject2, action: (UiObject2) -> Unit): Boolean = try {
     false
 }
 
+/** Clicks `selector` until `result` shows. Only for taps that do no harm twice, like picking an option.
+ *
+ * Reason: a tap on a screen that's still settling can get lost without an error.
+ */
+fun tapUntil(device: UiDevice, selector: BySelector, result: BySelector) {
+    val done = device.wait({
+        device.hasObject(result) || run {
+            device.findObject(selector)?.let { node -> fresh(node) { it.click() } }
+            device.wait(Until.hasObject(result), TAP_SHOWS_MS)
+        }
+    }, UI_TIMEOUT_MS)
+    if (done != true) throw AssertionError("$selector didn't bring $result; on screen:\n${screen(device)}")
+}
+
 /** Waits for `selector`, failing with what's on screen instead. */
-fun find(device: UiDevice, selector: BySelector): UiObject2 =
-    device.wait(Until.findObject(selector), UI_TIMEOUT_MS)
+fun find(device: UiDevice, selector: BySelector, timeoutMs: Long = UI_TIMEOUT_MS): UiObject2 =
+    device.wait(Until.findObject(selector), timeoutMs)
         ?: throw AssertionError("no $selector; on screen:\n${screen(device)}")
 
 /** Waits until any of the selectors shows, returning the one that did, or null on timeout. */
