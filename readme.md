@@ -37,7 +37,7 @@ build_host -> build_host: node: Node.js for Android (only when cfg.yml's node bl
 build_host -> build_host: rom: the emulator image, Lineage 24 + microG + vendor/otium (test-keys)
 build_host -> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
 build_host -> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
-build_host -> build_host: devices: FP5 + FP6, KernelSU-Next linked into their kernels, signed with lineage-priv keys + AVB key
+build_host -> build_host: devices: FP5 + FP6 + Pixel 8 (shiba), KernelSU-Next built into their kernels, signed with lineage-priv keys + AVB key
 build_host -> gitlab: release: factory image + OTA zip as generic packages
 build_host -> ota_server: OTA zip + that device's builds JSON
 gitlab -> github: mirror
@@ -86,8 +86,12 @@ one `ksud` and one App Profile serve them all. It needs `CONFIG_KPROBES`. Of Lin
   the build: 124 already have kprobes on; 72 get `CONFIG_KPROBES=y` through Lineage's
   `KERNEL_CONFIG_OVERRIDE` (the riskier class: vendor kernels that never ran kprobes); 2 can't
   (onix and quartz: 4.14 with modules off, which kprobes needs).
-- 49 run Google's GKI kernel (21 Pixels, 22 Amlogic boxes and tablets, 3 OnePlus sm8850, gale,
-  lyriq and lamu), which has kprobes on; they carry KernelSU-Next as a module in their boot image.
+- 21 Pixels run Google's prebuilt GKI kernel, with kprobes on, next to vendor modules that Lineage
+  builds from source in `out-kernel/`. The hook has that same build make the GKI from source too,
+  KernelSU-Next in it, and stops if the kernel comes out without it. Lineage's build signs the boot
+  image with our AVB key.
+- 28 more run Google's GKI kernel, with kprobes on (22 Amlogic boxes and tablets, 3 OnePlus sm8850,
+  gale, lyriq and lamu); they carry KernelSU-Next as a module in their boot image.
 
 ## Signing
 
