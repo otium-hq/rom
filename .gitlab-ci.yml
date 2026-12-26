@@ -103,6 +103,18 @@ devices:
   script:
     - uv run poe devices
 
+# Reason: only by hand, since it swaps repos in the tree the nightly builds from and takes hours
+pi5:
+  stage: devices
+  resource_group: build-host
+  timeout: 16h
+  script:
+    - uv run poe pi5
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+
 release:
   extends: .build-host
   stage: release

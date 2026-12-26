@@ -7,6 +7,7 @@ from src.devices import build_devices
 from src.kernel import build_kernel
 from src.keys import make_keys
 from src.node import build_node
+from src.pi5 import build_pi5
 from src.release import GitlabEnv, publish
 from src.rom import build_rom
 
@@ -19,7 +20,7 @@ def run(cmd: list[str]) -> None:
 
 
 def main() -> None:
-    """Entry point: `python -m src.main kernel|node|rom|keys|devices|release`."""
+    """Entry point: `python -m src.main kernel|node|rom|keys|devices|pi5|release`."""
     config = load_config()
     setup_logger(config)
     match sys.argv[1:]:
@@ -33,11 +34,13 @@ def main() -> None:
             make_keys(config, run)
         case ["devices"]:
             build_devices(config, run)
+        case ["pi5"]:
+            build_pi5(config, run)
         case ["release"]:
             logging.info("released %s", publish(config, GitlabEnv.from_environ()))
         case _:
             raise SystemExit(
-                "usage: python -m src.main kernel|node|rom|keys|devices|release"
+                "usage: python -m src.main kernel|node|rom|keys|devices|pi5|release"
             )
 
 

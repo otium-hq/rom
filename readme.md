@@ -9,11 +9,12 @@
 |---|---|
 | `manifests/` | repo local manifests: `microg.xml` (vendor/partner_gms, used with `WITH_GMS`), `otium.xml` (our launcher3, openclaw-android and KernelSU-Next, pinned by tag) |
 | `vendor/otium/` | the OTIUM product layer at Lineage's `vendor/extra` seam: setup as the first-boot wizard, the KernelSU-Next manager and `ksud`, the FOSS apps, the launcher |
+| `device/rpi5_tv/` | the Raspberry Pi 5 TV: Raspberry Vanilla's device with Lineage's TV layer, and `mkimage.sh` for its microSD image |
 | `kernel/` | `build.sh`: the emulator kernel with KernelSU-Next built in (device kernels build inside the ROM build, see [Root](#root)) |
 | `keys/` | `make.sh`: our signing keys, made once with Lineage's key template (see [Signing](#signing)) |
 | `node/` | Node.js cross-built for Android (x86_64 and arm64), for the OpenClaw node |
-| `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
-| `src/` | the stages (`kernel`, `node`, `rom`, `keys`, `devices`, `release`) and their unit tests |
+| `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after; `pi5/` builds the TV's microSD image |
+| `src/` | the stages (`kernel`, `node`, `rom`, `keys`, `devices`, `pi5`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |
 | `cfg.yml` | config; `beta` is the build host |
 
@@ -105,6 +106,15 @@ builder's `SIGN_BUILDS` stays off.
   phones in the field can't update; leak it and anyone can push one. The keys never leave the build
   host otherwise.
 
+## Raspberry Pi 5 TV
+
+Lineage 24's TV build on Raspberry Vanilla's Pi 5 sources, pinned in `manifests/pi5/`. No microG, no root.
+It builds in the phones' source tree: its manifest swaps four AOSP repos for theirs, and the next phone build's
+sync swaps them back. Only by hand, from the `pi5` CI job. It boots from microSD only (`fstab.rpi5` names that disk).
+
+SELinux is permissive until the first boot's denials are fixed. To try enforcing, take
+`androidboot.selinux=permissive` out of `cmdline.txt` on the card's boot partition.
+
 ## Build host
 
 The build host: `/srv/rom` (Lineage source, ccache, outputs, `keys/`), the `otium-hq` GitLab shell
@@ -118,5 +128,6 @@ ENV=beta uv run poe node         # Node.js for Android, x86_64 + arm64 -> /srv/r
 ENV=beta uv run poe rom          # the emulator image: Lineage + microG + vendor/otium + that kernel -> /srv/rom/zips
 ENV=beta uv run poe keys         # once, ever: the signing keys -> /srv/rom/keys (refuses if they exist)
 ENV=beta uv run poe devices      # rom.devices, rooted and signed (needs /srv/rom/keys) -> /srv/rom/zips/<codename>
+ENV=beta uv run poe pi5          # the Raspberry Pi 5 TV's microSD image (needs /srv/rom/keys) -> /srv/rom/zips/rpi5_tv
 ENV=beta uv run poe integration  # boot it in the emulator
 ```

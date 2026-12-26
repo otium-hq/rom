@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Raspberry Vanilla's Pi 5 support, only for the Pi 5 TV build: src/pi5.py mounts this dir instead of manifests/.
+     The commits are the ones their android-17.0.0_r1 manifest pins, the AOSP tag Lineage 24 is based on; their
+     android-17.0 branch is on r2 and doesn't build here. Move them together, when Lineage moves.
+     Left out: their build/make (Lineage's has custom boot images already), build/soong (it only allows the FAT
+     tools, which hooks/pi5 runs outside soong), v4l2_codec2 (Pi 4), ninja-to-soong and alsa-utils (not built). -->
+<manifest>
+    <project path="device/brcm/rpi5" name="raspberry-vanilla/android_device_brcm_rpi5" remote="github" revision="fca07e784bac9dd24a40a2630a75f6e851540fb3" />
+    <project path="device/brcm/rpi5-kernel" name="raspberry-vanilla/android_device_brcm_rpi5-kernel" remote="github" revision="f487cd7c4c9c8c584bebb839e55aa0b981e46790" clone-depth="1" />
+    <project path="vendor/brcm" name="raspberry-vanilla/proprietary_vendor_brcm" remote="github" revision="03a43fd3996f221fd8ae5ea15b1630dd454a1734" clone-depth="1" />
+
+    <!-- Sound, video and graphics beside Lineage's own -->
+    <project path="external/alsa-lib" name="raspberry-vanilla/android_external_alsa-lib" remote="github" revision="f96b1e2a85095768ebe6d2b17a521f4dcf9bfc24" clone-depth="1" />
+    <project path="external/ffmpeg" name="raspberry-vanilla/android_external_ffmpeg" remote="github" revision="914a28f35988a9adf49394aaaa142606f3296d14" clone-depth="1" />
+    <project path="external/ffmpeg_codec2" name="raspberry-vanilla/android_external_ffmpeg_codec2" remote="github" revision="1cb7fcee97f3cedd46857f3cd8354777bed307b2" clone-depth="1" />
+    <project path="external/mesa3d-rpi" name="raspberry-vanilla/android_external_mesa3d-rpi" remote="github" revision="243fdf17095f3ce8a64600b1e59025cfa430c0ae" clone-depth="1" />
+
+    <!-- The device's makefiles always include the camera, which needs these two -->
+    <project path="external/libpisp" name="raspberry-vanilla/android_external_libpisp" remote="github" revision="a3e55cddde9b7fd0409143bd4dc7ce7aaf737c4b" clone-depth="1" />
+    <project path="external/libyuv_chromium" name="raspberry-vanilla/android_external_libyuv_chromium" remote="github" revision="0e419c1b22c4f8827205ffcd8e53e3bd8edd8d34" clone-depth="1" />
+
+    <!-- These four stand in for AOSP's, which Lineage uses unchanged -->
+    <remove-project name="platform/external/drm_hwcomposer" />
+    <project path="external/drm_hwcomposer" name="raspberry-vanilla/android_external_drm_hwcomposer" remote="github" revision="03d61c61f61736953619a9bacef26f036ad3f66b" clone-depth="1" />
+    <remove-project name="platform/external/libcamera" />
+    <project path="external/libcamera" name="raspberry-vanilla/android_external_libcamera" remote="github" revision="793e81e7733acb008e1e96ca67d95f1bcc7a6bf6" clone-depth="1" />
+    <remove-project name="platform/external/libudev-zero" />
+    <project path="external/libudev-zero" name="raspberry-vanilla/android_external_libudev-zero" remote="github" revision="6f093b428ecae5138654b61d7f29871cef8739dc" clone-depth="1" />
+    <remove-project name="platform/external/minigbm" />
+    <project path="external/minigbm" name="raspberry-vanilla/android_external_minigbm" remote="github" revision="18c5217fea788ae440f6640aa556071142ba98c9" clone-depth="1" />
+</manifest>
