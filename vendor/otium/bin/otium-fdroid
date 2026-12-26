@@ -4,8 +4,20 @@
 # Reason: once, so the owner can turn the switch off again. $1 keeps the mark that it's done.
 set -eu
 
+TRIES=60 # 2 s apart
+
 [ -e "$1/fdroid-started" ] && exit 0
 cmd appops set org.fdroid.fdroid REQUEST_INSTALL_PACKAGES allow
 # F-Droid's own activity for setup wizards: updates the repos and closes itself
-am start -n org.fdroid.fdroid/org.fdroid.ui.repositories.UpdateRepoActivity -a org.fdroid.action.UPDATE_REPOS
+# Reason: boot completes some 0.3 s before the phone unlocks, and until then Android says F-Droid's
+# activity doesn't exist
+n=1
+until out=$(am start -n org.fdroid.fdroid/org.fdroid.ui.repositories.UpdateRepoActivity -a org.fdroid.action.UPDATE_REPOS 2>&1); do
+    if [ "$n" -ge "$TRIES" ]; then
+        log -p e -t otium-fdroid "gave up after $n tries, next one at the next boot: $out"
+        exit 1
+    fi
+    n=$((n + 1))
+    sleep 2
+done
 touch "$1/fdroid-started"

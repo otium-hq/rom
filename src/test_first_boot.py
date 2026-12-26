@@ -54,15 +54,32 @@ class TestFdroidFirstStart:
         ]
         assert second == []
 
-    def test_a_failed_start_is_tried_again_next_boot(self, tmp_path: Path) -> None:
+    def test_retries_while_the_phone_is_still_locked(self, tmp_path: Path) -> None:
+        """Boot completes just before the phone unlocks; until then Android can't find the activity."""
+        # arrange
+        phone = FakePhone(
+            tmp_path,
+            f'case "$call" in am*) [ "$(grep -c ^am {tmp_path}/calls)" = 3 ] ;; esac',
+        )
+        # act
+        first = phone.run("otium-fdroid", str(tmp_path))
+        second = phone.run("otium-fdroid", str(tmp_path))
+        # assert
+        assert [c.split()[0] for c in first] == ["cmd", "am", "am", "am"]
+        assert second == []
+
+    def test_gives_up_until_the_next_boot(self, tmp_path: Path) -> None:
         """F-Droid schedules nothing until it has run, so a failure can't count as done."""
         # arrange
-        phone = FakePhone(tmp_path, 'case "$call" in am*) exit 1 ;; esac')
+        phone = FakePhone(
+            tmp_path, 'case "$call" in am*) echo "does not exist"; exit 1 ;; esac'
+        )
         # act
         phone.run("otium-fdroid", str(tmp_path))
         second = phone.run("otium-fdroid", str(tmp_path))
         # assert
-        assert [c.split()[0] for c in second] == ["cmd", "am"]
+        assert [c.split()[0] for c in second] == ["cmd", *["am"] * 60, "log"]
+        assert "does not exist" in second[-1]
 
 
 SET_OWNER = "cmd device_policy set-device-owner run.otium.setup/.AdminReceiver"
