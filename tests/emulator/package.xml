@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What sdkmanager would write for the emulator the Dockerfile pins; avdmanager wants it -->
+<common:repository xmlns:common="http://schemas.android.com/repository/android/common/02"
+                   xmlns:generic="http://schemas.android.com/repository/android/generic/02">
+  <localPackage path="emulator" obsolete="false">
+    <type-details xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="generic:genericDetailsType" />
+    <revision>
+      <major>37</major>
+      <minor>3</minor>
+      <micro>10</micro>
+    </revision>
+    <display-name>Android Emulator</display-name>
+  </localPackage>
+</common:repository>

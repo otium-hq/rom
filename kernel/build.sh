@@ -13,7 +13,8 @@ cd /src
 # Reason: upstream stays read-only; last run's KernelSU patch is dropped before syncing
 [ -d common ] && git -C common reset -q --hard && git -C common clean -qfd
 # Reason: googlesource throttles (429) bigger syncs
-repo sync -q -c -j2 --no-tags --force-sync --retry-fetches=10
+# manifest.xml pins every project's commit
+repo sync -q -c -j2 --no-tags --force-sync --retry-fetches=10 -m /recipe/manifest.xml
 
 # KernelSU-Next, built in: its Kconfig defaults KSU to y once the driver is in the tree (GKI has kprobes)
 # Reason: full history, since its Kbuild stamps the version the manager checks from rev-list --count
