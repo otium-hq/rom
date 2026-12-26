@@ -25,7 +25,7 @@ def _tree(top: Path) -> Path:
     soong = top / "build" / "soong" / "soong_ui.bash"
     soong.parent.mkdir(parents=True)
     soong.write_text(
-        f'#!/usr/bin/env bash\n[ "$*" = "--dumpvar-mode TARGET_KERNEL_SOURCE" ] && echo {KERNEL}\n'
+        f'#!/usr/bin/env bash\n[ "$*" != "--dumpvar-mode TARGET_KERNEL_SOURCE" ] || echo {KERNEL}\n'
     )
     soong.chmod(0o755)
     (top / "vendor" / "otium-src" / "KernelSU-Next" / "kernel").mkdir(parents=True)
@@ -33,11 +33,14 @@ def _tree(top: Path) -> Path:
     drivers.mkdir(parents=True)
     (drivers / "Makefile").write_text(MAKEFILE)
     (drivers / "Kconfig").write_text(KCONFIG)
-    kernel = top / KERNEL
-    _git(kernel, "init", "-q")
-    _git(kernel, "add", ".")
-    _git(kernel, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
+    _commit(top / KERNEL)
     return drivers
+
+
+def _commit(repo: Path) -> None:
+    _git(repo, "init", "-q")
+    _git(repo, "add", ".")
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
 
 
 def _hook(top: Path, name: str, *args: str) -> None:
