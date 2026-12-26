@@ -33,7 +33,10 @@ def emulator(config: Config, emulator_args: list[str]) -> Iterator[DockerContain
     """The built image, booted in the emulator container; yields once boot completes."""
     image = image_path(config)
     with (
-        DockerImage(path=ROOT / "tests" / "emulator", tag="rom-emulator") as built,
+        # Reason: kept, or every run downloads the SDK again
+        DockerImage(
+            path=ROOT / "tests" / "emulator", tag="rom-emulator", clean_up=False
+        ) as built,
         DockerContainer(str(built))
         .with_volume_mapping(image, "/image.zip")
         .with_command(emulator_args)

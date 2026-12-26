@@ -53,7 +53,10 @@ def device_apks() -> bytes:
     System UI into an ANR dialog that covers the screen.
     """
     client = DockerClient().client
-    with DockerImage(path=E2E / "device", tag="rom-e2e-device") as image:
+    # Reason: kept, or every run downloads the SDK and Gradle again
+    with DockerImage(
+        path=E2E / "device", tag="rom-e2e-device", clean_up=False
+    ) as image:
         builder = client.containers.create(str(image))
         try:
             archive, _ = builder.get_archive("/out")
