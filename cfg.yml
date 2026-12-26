@@ -7,7 +7,7 @@ local: &default
     image: lineageos4microg/docker-lineage-cicd@sha256:6ea16521f4a4a98ebd84291a182243eed744c3138b352f4139d96ceb6c0ee5e8
     branch: lineage-24.0
     target: sdk_phone_x86_64        # the emulator image
-    devices: [FP5, FP6, shiba]      # the phones we build nightly, signed with our keys
+    devices: [shiba, FP5, FP6]      # the phones we build nightly, signed with our keys
     keys_subject: /O=OTIUM/CN=OTIUM OS  # our signing certs' subject, fixed once phones trust them
     device_variant: userdebug
     variant: eng

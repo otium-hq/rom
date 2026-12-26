@@ -37,7 +37,7 @@ build_host -> build_host: node: Node.js for Android (only when cfg.yml's node bl
 build_host -> build_host: rom: the emulator image, Lineage 24 + microG + vendor/otium (test-keys)
 build_host -> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
 build_host -> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
-build_host -> build_host: devices: FP5 + FP6 + Pixel 8 (shiba), KernelSU-Next built into their kernels, signed with lineage-priv keys + AVB key
+build_host -> build_host: devices: Pixel 8 (shiba) + FP5 + FP6, KernelSU-Next built into their kernels, signed with lineage-priv keys + AVB key
 build_host -> gitlab: release: factory image + OTA zip as generic packages
 build_host -> ota_server: OTA zip + that device's builds JSON
 gitlab -> github: mirror
