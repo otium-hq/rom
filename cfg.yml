@@ -28,10 +28,10 @@ local: &default
     ndk_sha1: 5107f898313790e449e87eee2183d9a20602dee9
     android_api: 35                 # minimum API the binary targets
     arches: [x86_64, arm64]         # the emulator, the Fairphones
-  setup:                            # setup's APK as our store publishes it, 0.1.0 (18)
+  setup:                            # setup's APK as our store publishes it, version 20
     # Reason: the store keeps one file per app, so bump the sha256 with every setup release we ship
     url: https://fdroid.otium.run/repo/run.otium.setup.apk
-    sha256: b66323ea064f309569343edfb5417721f21c7b73a2d976e936926a2dbf59c454
+    sha256: 478a4e1ec14c0595a380d95532f735863d408fa0b5ec5c012835f8c94676536a
   emulator:
     boot_timeout_s: 900             # a first boot (no snapshot) takes ~7 min on the build host
   e2e: &e2e                         # push e2e: real distributor and apps against throwaway ntfy and Synapse
