@@ -21,6 +21,15 @@ class TestBoot:
         # assert
         assert adb_shell(emulator, "getprop", "sys.boot_completed") == "1"
 
+    def test_the_phone_is_online(self, emulator: DockerContainer) -> None:
+        """Wi-Fi comes up and reaches the host; without it every push test fails, minutes later."""
+        # arrange / act: the fixture boots the image; Wi-Fi joins some seconds after boot
+        # assert
+        adb_shell(
+            emulator,
+            "timeout 60 sh -c 'until ping -c 1 -W 1 10.0.2.2; do sleep 1; done'",
+        )
+
     def test_product_layer_is_in_the_image(
         self, emulator: DockerContainer, config: Config
     ) -> None:

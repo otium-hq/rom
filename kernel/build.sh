@@ -30,6 +30,12 @@ sed -i '/^CONFIG_INTERCONNECT=y/a CONFIG_KSU_X86_PATCH_SYSCALL_DISPATCHER=y' arc
 # PID_NS defaults to y, so savedefconfig turns it on by dropping the "not set" line (grep fails the build if it moves)
 grep -qx '# CONFIG_PID_NS is not set' arch/x86/configs/gki_defconfig
 sed -i '/^# CONFIG_PID_NS is not set$/d' arch/x86/configs/gki_defconfig
+# Reason: 6.12.122 takes only TX_INFO of exactly 8 bytes, and the emulator's Wi-Fi (37.3.10) sends less, so
+# every beacon is refused (genlmsg_parse -34) and the phone has no network. Back to "at most 8 bytes";
+# the emulator alone uses this driver (grep fails the build if the line moves)
+hwsim=drivers/net/wireless/virtual/mac80211_hwsim.c
+sed -i '/\[HWSIM_ATTR_TX_INFO\] =$/{n;s/NLA_POLICY_EXACT_LEN(/NLA_POLICY_MAX(NLA_BINARY, /}' "$hwsim"
+grep -qF 'NLA_POLICY_MAX(NLA_BINARY, IEEE80211_TX_MAX_RATES' "$hwsim"
 cd /src
 
 tools/bazel run --config=fast //common:kernel_x86_64_dist -- --destdir=/tmp/gki
