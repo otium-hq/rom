@@ -37,8 +37,8 @@ def test_our_repo_is_preset_with_its_certificate() -> None:
     assert actual == ("https://fdroid.otium.run/repo", True, OTIUM_REPO_FINGERPRINT)
 
 
-def test_setup_gets_exactly_two_privileged_permissions() -> None:
-    """Installing apps and secure settings, nothing else, for setup alone."""
+def test_setup_gets_exactly_three_privileged_permissions() -> None:
+    """Installing apps, secure settings and another app's language, nothing else, for setup alone."""
     # arrange
     path = ETC / "privapp-permissions-run.otium.setup.xml"
     # act
@@ -52,6 +52,7 @@ def test_setup_gets_exactly_two_privileged_permissions() -> None:
         "run.otium.setup": [
             "android.permission.INSTALL_PACKAGES",
             "android.permission.WRITE_SECURE_SETTINGS",
+            "android.permission.CHANGE_CONFIGURATION",
         ]
     }
 

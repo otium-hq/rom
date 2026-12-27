@@ -7,5 +7,7 @@
         <permission name="android.permission.INSTALL_PACKAGES"/>
         <!-- turns on the agent's accessibility service -->
         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
+        <!-- puts an app in English while setup signs it in -->
+        <permission name="android.permission.CHANGE_CONFIGURATION"/>
     </privapp-permissions>
 </permissions>

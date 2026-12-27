@@ -19,4 +19,6 @@ until out=$(cmd device_policy set-device-owner run.otium.setup/.AdminReceiver 2>
     sleep 2
 done
 log -t otium-setup-owner "setup is the device owner after $n tries"
+# Reason: lets setup cover an app while it signs it in. Without it setup must still open: there's no second chance
+cmd appops set run.otium.setup SYSTEM_ALERT_WINDOW allow || log -p e -t otium-setup-owner "setup can't cover other apps"
 am start -n run.otium.setup/.MainActivity

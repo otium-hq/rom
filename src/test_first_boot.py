@@ -84,6 +84,7 @@ class TestFdroidFirstStart:
 
 SET_OWNER = "cmd device_policy set-device-owner run.otium.setup/.AdminReceiver"
 OPEN_SETUP = "am start -n run.otium.setup/.MainActivity"
+ALLOW_COVER = "cmd appops set run.otium.setup SYSTEM_ALERT_WINDOW allow"
 
 
 class TestSetupOwner:
@@ -102,7 +103,7 @@ class TestSetupOwner:
         calls = phone.run("otium-setup-owner")
         # assert
         assert calls.count(SET_OWNER) == 3
-        assert calls[-1] == OPEN_SETUP
+        assert calls[-2:] == [ALLOW_COVER, OPEN_SETUP]
 
     def test_leaves_a_phone_with_an_owner_alone(self, tmp_path: Path) -> None:
         """On every later boot setup neither pops up nor gets set again."""
