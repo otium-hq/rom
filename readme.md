@@ -24,55 +24,58 @@
 
 Every push runs `check -> mirror`. Nightly at 02:00, or Run pipeline on `main`:
 
-```plantuml
-participant gitlab
-participant build_host
-participant emulator
-participant ota_server
-participant github
+```mermaid
+sequenceDiagram
+    participant gitlab
+    participant build_host
+    participant emulator
+    participant ota_server
+    participant github
 
-gitlab -> build_host: nightly pipeline (shell runner)
-build_host -> build_host: kernel: the emulator kernel, KernelSU-Next built in
-build_host -> build_host: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
-build_host -> build_host: rom: the emulator image, Lineage 24 + microG + vendor/otium (test-keys)
-build_host -> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
-build_host -> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
-build_host -> build_host: devices: Pixel 8 (shiba) + FP5 + FP6, KernelSU-Next built into their kernels, signed with lineage-priv keys + AVB key
-build_host -> gitlab: release: factory image + OTA zip as generic packages
-build_host -> ota_server: OTA zip + that device's builds JSON
-gitlab -> github: mirror
+    gitlab ->> build_host: nightly pipeline (shell runner)
+    build_host ->> build_host: kernel: the emulator kernel, KernelSU-Next built in
+    build_host ->> build_host: node: Node.js for Android (only when cfg.yml's node block or node/ changes)
+    build_host ->> build_host: rom: the emulator image, Lineage 24 + microG + vendor/otium (test-keys)
+    build_host ->> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
+    build_host ->> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
+    build_host ->> build_host: devices: Pixel 8 (shiba) + FP5 + FP6, KernelSU-Next built into their kernels, signed with lineage-priv keys + AVB key
+    build_host ->> gitlab: release: factory image + OTA zip as generic packages
+    build_host ->> ota_server: OTA zip + that device's builds JSON
+    gitlab ->> github: mirror
 ```
 
 ### Overnight: every other device
 
-```plantuml
-participant gitlab
-participant build_host
-participant lineage
-participant ota_server
+```mermaid
+sequenceDiagram
+    participant gitlab
+    participant build_host
+    participant lineage
+    participant ota_server
 
-gitlab -> build_host: after the Fairphone nightly, until 08:00
-build_host -> lineage: lineage-build-targets: devices on the latest branch
-loop each device KernelSU-Next can root, oldest build first, until 08:00
-    build_host -> build_host: rom: Lineage + microG + vendor/otium, KernelSU-Next built into the kernel
-    build_host -> build_host: sign: lineage-priv keys
-    build_host -> ota_server: OTA zip + that device's builds JSON, replacing its last build
-end
-build_host -> build_host: stop; the next night picks up where this one stopped
+    gitlab ->> build_host: after the Fairphone nightly, until 08:00
+    build_host ->> lineage: lineage-build-targets: devices on the latest branch
+    loop each device KernelSU-Next can root, oldest build first, until 08:00
+        build_host ->> build_host: rom: Lineage + microG + vendor/otium, KernelSU-Next built into the kernel
+        build_host ->> build_host: sign: lineage-priv keys
+        build_host ->> ota_server: OTA zip + that device's builds JSON, replacing its last build
+    end
+    build_host ->> build_host: stop, the next night picks up where this one stopped
 ```
 
 > off: pause its pipeline schedule in GitLab · only the Fairphone is tested; the rest keep their bootloaders unlocked
 
 ### Update on the phone
 
-```plantuml
-participant updater
-participant ota_server
+```mermaid
+sequenceDiagram
+    participant updater
+    participant ota_server
 
-updater -> ota_server: GET https://ota.otium.run/api/v2/devices/FP5/builds
-ota_server --> updater: 200 [{datetime, type, version, files: [{url, sha256, size}]}]
-updater -> ota_server: GET the zip (newer datetime than the phone's build only)
-updater -> updater: verify against the release key, install to the other slot, reboot
+    updater ->> ota_server: GET https://ota.otium.run/api/v2/devices/FP5/builds
+    ota_server -->> updater: 200 [{datetime, type, version, files: [{url, sha256, size}]}]
+    updater ->> ota_server: GET the zip (newer datetime than the phone's build only)
+    updater ->> updater: verify against the release key, install to the other slot, reboot
 ```
 
 > ota_server: platform's static files on S3 + CloudFront (ADR §26); they answer 200 directly, the Updater doesn't follow redirects
