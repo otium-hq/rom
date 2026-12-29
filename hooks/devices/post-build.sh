@@ -7,6 +7,9 @@ dumpvar() { "$top/build/soong/soong_ui.bash" --dumpvar-mode "$1"; }
 platform=$(dumpvar TARGET_KERNEL_PLATFORM_SOURCE)
 if [ -n "$platform" ]; then
     rm -f "$top/out-kernel/$platform/user.bazelrc"
+    # Reason: a GKI from source leaves files there that Lineage doesn't ignore, and repo won't drop a
+    # project with those in it: every later build without this Pixel stops at the sync
+    git -C "$top/$(dumpvar TARGET_KERNEL_DIR)" clean -fdq
     drivers="$top/out-kernel/$platform/common/gki/drivers"
 else
     src=$(dumpvar TARGET_KERNEL_SOURCE)

@@ -30,6 +30,8 @@ def _pixel_tree(top: Path, symbol: str = "kernelsu_init") -> Path:
 }}
 """)
     (top / "kernels" / "6.1").mkdir(parents=True)
+    (top / "kernels" / "6.1" / "boot.img").touch()
+    _commit(top / "kernels")
     ksu = top / "vendor" / "otium-src" / "KernelSU-Next"
     (ksu / "kernel").mkdir(parents=True)
     (ksu / "kernel" / "Kbuild").write_text(
@@ -75,7 +77,7 @@ class TestPixelKernelHook:
         assert _git(gki, "status", "--porcelain", "--ignored") == ""
 
     def test_post_build_leaves_a_clean_kernel(self, tmp_path: Path) -> None:
-        """The next sync finds Google's kernel untouched, and breakfast builds it as Lineage does."""
+        """The next sync finds both kernel trees untouched, and breakfast builds it as Lineage does."""
         # arrange
         gki = _pixel_tree(tmp_path)
         _hook(tmp_path, "devices/pre-build.sh", "shiba", "lineage-24.0")
@@ -84,6 +86,7 @@ class TestPixelKernelHook:
         # assert
         actual = (
             _git(gki, "status", "--porcelain", "--ignored"),
+            _git(tmp_path / "kernels", "status", "--porcelain"),
             (tmp_path / PLATFORM / "user.bazelrc").exists(),
         )
-        assert actual == ("", False)
+        assert actual == ("", "", False)
