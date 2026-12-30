@@ -19,6 +19,9 @@
       "media_stream_mic": 3,
       "media_stream_camera": 3,
       "timezone_override": 1
+    },
+    "discretion_mode": {
+      "enabled": false
     }
   },
   "https_only_mode_enabled": false,

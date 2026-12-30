@@ -1,6 +1,6 @@
 #!/system/bin/sh
 # Gives Kromite everyday settings before its first start: it keeps history and tabs, sites may ask for the
-# location or camera and see the real time zone, and a password app fills in logins. The owner can change them all.
+# location or camera and see the real time zone and language, and a password app fills in logins. The owner can change them all.
 # Reason: its own defaults forget nearly everything, and it ignores a device owner's app restrictions on purpose
 # $1 is where apps keep their data, $2 our settings
 set -eu

@@ -55,6 +55,8 @@ def test_a_newly_installed_browser_gets_our_settings(
         preferences["profile"]["default_content_setting_values"]["timezone_override"]
         == 1
     )
+    # Reason: on by default, it overrules the time zone above and tells every site the owner reads English
+    assert preferences["profile"]["discretion_mode"]["enabled"] is False
     assert (
         json.loads((profile / "Local State").read_text())["dns_over_https"]["mode"]
         == "off"
