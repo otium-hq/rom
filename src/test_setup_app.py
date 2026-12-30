@@ -8,13 +8,15 @@ from src.setup_app import setup_apk, setup_out, stage_setup
 
 
 def _config(tmp_path: Path, apk: bytes) -> Config:
-    """Config pinning `apk`, with those bytes already in the cache so nothing is downloaded."""
+    """Config pinning `apk` as setup and b"mercury" as Mercury, both already in the cache so nothing is downloaded."""
     config = load_config()
     config.rom.dir = tmp_path
     config.setup.sha256 = hashlib.sha256(apk).hexdigest()
     cache = tmp_path / "setup"
     cache.mkdir()
     (cache / f"{config.setup.sha256}.apk").write_bytes(apk)
+    config.mercury.sha256 = hashlib.sha256(b"mercury").hexdigest()
+    (cache / f"{config.mercury.sha256}.apk").write_bytes(b"mercury")
     return config
 
 
@@ -33,6 +35,7 @@ class TestStageSetup:
         actual = {p.name: p.read_bytes() for p in setup_out(config).iterdir()}
         assert actual == {
             "setup.apk": b"new",
+            "mercury.apk": b"mercury",
             "Android.bp": (ROOT / "setup" / "Android.bp").read_bytes(),
         }
 

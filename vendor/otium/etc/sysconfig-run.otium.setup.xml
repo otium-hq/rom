@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lets F-Droid update setup without asking. Counts only when Android first sees setup, on a new phone. -->
+<!-- Lets F-Droid update setup and Mercury without asking. Counts only when Android first sees them, on a new phone. -->
 <config>
     <update-ownership package="run.otium.setup" installer="org.fdroid.fdroid"/>
+    <update-ownership package="run.otium.mercury" installer="org.fdroid.fdroid"/>
     <!-- Android hides the calls that change the phone's and an app's language, even from apps in the ROM -->
     <hidden-api-whitelisted-app package="run.otium.setup"/>
 </config>

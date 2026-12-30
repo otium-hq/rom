@@ -221,3 +221,12 @@ class TestBoot:
         # assert
         assert actual == expected
         assert lineage_overlay.output.strip() == b""
+
+    def test_mercury_is_the_assistant(self, emulator: DockerContainer) -> None:
+        """Holding the power button opens Mercury from the first boot."""
+        # act
+        actual = adb_shell(
+            emulator, "cmd", "role", "get-role-holders", "android.app.role.ASSISTANT"
+        ).strip()
+        # assert
+        assert actual == "run.otium.mercury"

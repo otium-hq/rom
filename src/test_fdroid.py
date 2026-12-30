@@ -57,17 +57,17 @@ def test_setup_gets_exactly_three_privileged_permissions() -> None:
     }
 
 
-def test_setup_updates_quietly_and_may_change_the_language() -> None:
-    """Without the first line F-Droid asks before each setup update; without the second, picking a language crashes setup."""
+def test_our_apps_update_quietly_and_setup_may_change_the_language() -> None:
+    """Without the first lines F-Droid asks before each update; without the last, picking a language crashes setup."""
     # arrange
     path = ETC / "sysconfig-run.otium.setup.xml"
     # act
     root = ET.parse(path).getroot()  # noqa: S314  # nosec B314  # our own file
     # assert
     actual = (root.tag, [(e.tag, e.attrib) for e in root])
-    owner = {"package": "run.otium.setup", "installer": "org.fdroid.fdroid"}
-    language = {"package": "run.otium.setup"}
-    assert actual == (
-        "config",
-        [("update-ownership", owner), ("hidden-api-whitelisted-app", language)],
-    )
+    owned = [
+        ("update-ownership", {"package": app, "installer": "org.fdroid.fdroid"})
+        for app in ("run.otium.setup", "run.otium.mercury")
+    ]
+    language = ("hidden-api-whitelisted-app", {"package": "run.otium.setup"})
+    assert actual == ("config", [*owned, language])

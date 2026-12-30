@@ -93,6 +93,7 @@ class Config(BaseModel):
     kernel: KernelConfig
     node: NodeConfig
     setup: ApkConfig
+    mercury: ApkConfig
     emulator: EmulatorConfig
     e2e: E2eConfig
 

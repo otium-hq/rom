@@ -1,0 +1,6 @@
+// Makes Mercury the assistant from the first boot
+runtime_resource_overlay {
+    name: "OtiumAssistantOverlay",
+    theme: "AssistantOtium",
+    product_specific: true,
+}

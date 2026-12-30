@@ -43,6 +43,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PRODUCT_PROPERTIES += ro.boot.vendor.overlay.theme=com.android.internal.systemui.navbar.gestural
 PRODUCT_PACKAGES += OtiumButtonsOverlay
 
+# Mercury, staged beside setup, and the overlay that puts it behind the power button
+PRODUCT_PACKAGES += OtiumMercury OtiumAssistantOverlay
+
 # Phone sudo's zero-tap safe settings, built from manifests/otium.xml's pinned source
 PRODUCT_PACKAGES += otium-settings
 

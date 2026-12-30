@@ -14,3 +14,12 @@ android_app_import {
         "androidx.window.sidecar",
     ],
 }
+
+// The assistant; the overlay in vendor/otium/overlays/OtiumAssistantOverlay gives it the role
+android_app_import {
+    name: "OtiumMercury",
+    apk: "mercury.apk",
+    // Reason: as above, so our store can update it
+    preprocessed: true,
+    system_ext_specific: true,
+}

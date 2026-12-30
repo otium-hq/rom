@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android gives this app the assistant role unless the owner picks another -->
+    <string name="config_defaultAssistant" translatable="false">run.otium.mercury</string>
+</resources>
