@@ -16,6 +16,25 @@ def adb_shell(emulator: DockerContainer, *args: str) -> str:
     return result.output.decode().strip()
 
 
+def wait_for_boot(emulator: DockerContainer, timeout_s: int) -> None:
+    """Return once Android has booted; fail after `timeout_s`, or as soon as the emulator dies."""
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        wrapped = emulator.get_wrapped_container()
+        wrapped.reload()
+        # Reason: an emulator that died is a setup failure; say why instead of a docker 409
+        if wrapped.status != "running":
+            stdout, stderr = emulator.get_logs()
+            raise RuntimeError(
+                f"emulator container {wrapped.status}:\n{(stdout + stderr).decode()[-4000:]}"
+            )
+        result = emulator.exec(["adb", "shell", "getprop", "sys.boot_completed"])
+        if result.exit_code == 0 and result.output.decode().strip() == "1":
+            return
+        time.sleep(5)
+    raise TimeoutError(f"Android hasn't booted after {timeout_s} s")
+
+
 @pytest.fixture(scope="session")
 def config() -> Config:
     """cfg.yml for this environment."""
@@ -42,18 +61,5 @@ def emulator(config: Config, emulator_args: list[str]) -> Iterator[DockerContain
         .with_command(emulator_args)
         .with_kwargs(devices=["/dev/kvm"]) as container,
     ):
-        deadline = time.monotonic() + config.emulator.boot_timeout_s
-        while time.monotonic() < deadline:
-            wrapped = container.get_wrapped_container()
-            wrapped.reload()
-            # Reason: an emulator that died is a setup failure; say why instead of a docker 409
-            if wrapped.status != "running":
-                stdout, stderr = container.get_logs()
-                raise RuntimeError(
-                    f"emulator container {wrapped.status}:\n{(stdout + stderr).decode()[-4000:]}"
-                )
-            result = container.exec(["adb", "shell", "getprop", "sys.boot_completed"])
-            if result.exit_code == 0 and result.output.decode().strip() == "1":
-                break
-            time.sleep(5)
+        wait_for_boot(container, config.emulator.boot_timeout_s)
         yield container
