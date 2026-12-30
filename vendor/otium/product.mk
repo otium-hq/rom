@@ -11,6 +11,14 @@ PRODUCT_COPY_FILES += \
     vendor/extra/etc/power-save-packages:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/power-save-packages \
     vendor/extra/init/otium-power-allowlist.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-power-allowlist.rc
 
+# The browser gets everyday settings as it's installed (root loop, see its header)
+PRODUCT_COPY_FILES += \
+    vendor/extra/bin/otium-kromite:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-kromite \
+    vendor/extra/etc/kromite/first-run.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/kromite/first-run.xml \
+    vendor/extra/etc/kromite/local-state.json:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/kromite/local-state.json \
+    vendor/extra/etc/kromite/preferences.json:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/kromite/preferences.json \
+    vendor/extra/init/otium-kromite.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-kromite.rc
+
 # Lineage's apps we leave out; Android.bp says which, and why this is an override
 PRODUCT_PACKAGES += otium-left-out-apps
 

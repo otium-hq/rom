@@ -78,6 +78,7 @@ class E2eConfig(BaseModel):
     homeassistant_image: str
     net_admin_image: str
     apks: list[ApkConfig]
+    browser: ApkConfig
     apk_cache: Path
     deliveries: int
     delivery_timeout_s: int

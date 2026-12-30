@@ -1,0 +1,28 @@
+{
+  "browser": {
+    "clear_data": {
+      "browsing_history_at_start": false,
+      "cache_at_start": false,
+      "passwords_at_start": false,
+      "form_data_at_start": false
+    }
+  },
+  "history": {
+    "saving_disabled": false,
+    "expire_days_threshold": 65535
+  },
+  "credentials_enable_service": false,
+  "profile": {
+    "default_content_setting_values": {
+      "geolocation": 3,
+      "notifications": 3,
+      "media_stream_mic": 3,
+      "media_stream_camera": 3,
+      "timezone_override": 1
+    }
+  },
+  "https_only_mode_enabled": false,
+  "autofill": {
+    "android_autofill_enabled": true
+  }
+}

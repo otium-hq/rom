@@ -1,0 +1,9 @@
+{
+  "kromite": {
+    "allow_cleartext_http": true
+  },
+  "dns_over_https": {
+    "mode": "off",
+    "templates": ""
+  }
+}

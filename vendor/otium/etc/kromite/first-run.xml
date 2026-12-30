@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<boolean name="first_run_flow" value="true" />
+<boolean name="skip_welcome_page" value="true" />
+<boolean name="close_tabs_on_exit" value="false" />
+</map>

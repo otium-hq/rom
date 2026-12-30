@@ -52,6 +52,9 @@ local: &default
         sha256: 0844af8ad2d778b990d58626a9a43c61ed0c64b2f1fd1d73c835e5273ded00dc
       - url: https://f-droid.org/repo/io.homeassistant.companion.android.minimal_25506.apk  # HA minimal 2026.11.1
         sha256: 61d96f4bcfb1f890aa10dd66dbeba55ffcdea8d98be56989360dbbffd0e81f49
+    browser:                        # Kromite 159.0.8154.115, for the emulator; needs settings from vendor/otium/etc/kromite
+      url: https://github.com/askanen/kromite/releases/download/v159.0.8154.115-ba8a7a90d3d25c769713bd4342333195cd59cfb1/x64_ChromePublic.apk
+      sha256: 448648f4f2c40a6791282826f9fd6a74b07a1bafd1f9eb6f136f32b1ee4d5c22
     apk_cache: ~/.cache/otium-e2e/apks  # pinned APKs, fetched once and checked against their sha256
     deliveries: 10                  # owner's bar: 10/10 per case, no retries
     delivery_timeout_s: 30

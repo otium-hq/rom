@@ -1,0 +1,29 @@
+#!/system/bin/sh
+# Gives Kromite everyday settings before its first start: it keeps history and tabs, sites may ask for the
+# location or camera and see the real time zone, and a password app fills in logins. The owner can change them all.
+# Reason: its own defaults forget nearly everything, and it ignores a device owner's app restrictions on purpose
+# $1 is where apps keep their data, $2 our settings
+set -eu
+
+APP=org.askanen.kromite
+
+settle() {
+    home="$1/$APP"
+    # Reason: a browser that was opened once has app_chrome; never write over the owner's own
+    if [ ! -d "$home" ] || [ -e "$home/app_chrome" ]; then return 0; fi
+    # Reason: Android makes the folder first and hands it to the app a moment later
+    while [ "$(stat -c %u "$home")" = 0 ]; do sleep 1; done
+    owner=$(stat -c %u:%g "$home")
+    umask 077
+    mkdir -p "$home/shared_prefs" "$home/app_chrome/Default"
+    cp "$2/first-run.xml" "$home/shared_prefs/${APP}_preferences.xml"
+    cp "$2/local-state.json" "$home/app_chrome/Local State"
+    cp "$2/preferences.json" "$home/app_chrome/Default/Preferences"
+    chown -R "$owner" "$home/shared_prefs" "$home/app_chrome"
+    restorecon -R "$home"
+}
+
+settle "$1" "$2"
+inotifyd - "$1:n" | while read -r _event _dir name; do
+    if [ "$name" = "$APP" ]; then settle "$1" "$2"; fi
+done
