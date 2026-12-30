@@ -11,8 +11,8 @@ PRODUCT_COPY_FILES += \
     vendor/extra/etc/power-save-packages:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/otium/power-save-packages \
     vendor/extra/init/otium-power-allowlist.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-power-allowlist.rc
 
-# otium-setup is the first-boot wizard; Android.bp says why this is an override
-PRODUCT_PACKAGES += otium-no-lineage-setup-wizard
+# Lineage's apps we leave out; Android.bp says which, and why this is an override
+PRODUCT_PACKAGES += otium-left-out-apps
 
 # setup from our store, privileged so it installs apps in F-Droid's name (setup stage, mounted at
 # vendor/otium-setup). F-Droid 2 itself comes from vendor/partner_gms; it gets our repo and may install apps.

@@ -1,15 +1,22 @@
 // OTIUM's product layer modules. Soong reads this from vendor/extra, where the build mounts vendor/otium.
 
-// otium-setup is OTIUM's first-boot wizard, so Lineage's isn't installed.
-// Reason: Lineage's common.mk adds LineageSetupWizard after it inherits vendor/extra/product.mk, so
-// it can't be filtered out of PRODUCT_PACKAGES from here; an override stops its install instead.
+// Lineage's apps that OTIUM has its own for, so nobody gets two: first-boot wizard (setup), calendar and
+// gallery (Fossify), music (a plugin), browser (setup installs ours).
+// Reason: Lineage's makefiles add them after common.mk inherits vendor/extra/product.mk, so
+// they can't be filtered out of PRODUCT_PACKAGES from here; an override stops their install instead.
 // A phony module's overrides are ignored (phony emits no make override entry), so this is a
 // prebuilt_etc: Soong emits LOCAL_OVERRIDES_MODULES for it, which build/make uses to filter
-// LineageSetupWizard out of the install list. installable: false keeps it out of the image.
+// them out of the install list. installable: false keeps the marker out of the image.
 prebuilt_etc {
-    name: "otium-no-lineage-setup-wizard",
-    src: "etc/no-lineage-setup-wizard",
-    overrides: ["LineageSetupWizard"],
+    name: "otium-left-out-apps",
+    src: "etc/left-out-apps",
+    overrides: [
+        "Etar",
+        "Glimpse",
+        "Jelly",
+        "LineageSetupWizard",
+        "Twelve",
+    ],
     installable: false,
 }
 
