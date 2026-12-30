@@ -20,6 +20,11 @@ variables:
 # so feedback stays under a few minutes (DORA's CI bar)
 .build-host:
   resource_group: build-host
+  # Reason: a killed job kills only the docker client; its container builds on, holding the host's RAM and its name.
+  # after_script also runs on cancel, but not after every way to die
+  before_script: &rm-builders
+    - docker rm -f rom-kernel rom-node rom-build || true
+  after_script: *rm-builders
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE =~ /^(schedule|web|api)$/
 

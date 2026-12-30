@@ -23,7 +23,7 @@ def branch_dir(config: Config) -> str:
 
 
 def builder_mounts(config: Config, hooks: str) -> dict[Path, str]:
-    """What every builder run mounts: its dirs, our manifests, hooks/<hooks> and the product layer."""
+    """What every builder run mounts: its dirs, our manifests, hooks/<hooks> with begin.sh and the product layer."""
     rom = config.rom
     tree = f"/srv/src/{branch_dir(config)}"
     return {
@@ -34,6 +34,7 @@ def builder_mounts(config: Config, hooks: str) -> dict[Path, str]:
         rom.dir / "tmp": "/srv/tmp",
         ROOT / "manifests": "/srv/local_manifests",
         ROOT / "hooks" / hooks: "/srv/userscripts",
+        ROOT / "hooks" / "begin.sh": "/srv/userscripts/begin.sh:ro",
         # Reason: Lineage's common.mk inherits vendor/extra/product.mk, so our layer needs no upstream edit
         ROOT / "vendor" / config.product: f"{tree}/vendor/extra:ro",
         # Reason: beside vendor/extra, not in it: a read-only mount can't hold another mount point

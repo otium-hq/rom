@@ -13,7 +13,7 @@
 | `keys/` | `make.sh`: our signing keys, made once with Lineage's key template (see [Signing](#signing)) |
 | `node/` | Node.js cross-built for Android (x86_64 and arm64), for the OpenClaw node |
 | `setup/` | the module that puts setup's APK, pinned in `cfg.yml` and signed by our store, in `priv-app` |
-| `hooks/` | builder userscripts, one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
+| `hooks/` | builder userscripts: `begin.sh` puts every source tree back as upstream ships it before a sync, then one dir per stage: `emulator/` builds the emulator image; `devices/` puts KernelSU-Next into each device's kernel and takes it out after |
 | `src/` | the stages (`kernel`, `node`, `rom`, `keys`, `devices`, `release`) and their unit tests |
 | `tests/` | boot test and push e2e on the emulator |
 | `cfg.yml` | config; `beta` is the build host |

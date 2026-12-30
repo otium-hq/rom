@@ -98,21 +98,16 @@ class TestKernelSuHook:
 
 
 class TestEmulatorKernelHook:
-    """pre-build.sh swaps goldfish's prebuilt kernel for ours; post-build.sh puts it back."""
+    """pre-build.sh swaps goldfish's prebuilt kernel for ours."""
 
-    def test_our_kernel_is_built_in_then_taken_out(self, tmp_path: Path) -> None:
-        """The image build sees only our kernel dir, and the next repo sync finds upstream's."""
+    def test_our_kernel_is_built_in(self, tmp_path: Path) -> None:
+        """The image build sees only our kernel dir."""
         # arrange
         prebuilts = tmp_path / "prebuilts" / "qemu-kernel"
         upstream = prebuilts / "x86_64" / "6.12"
         upstream.mkdir(parents=True)
         (upstream / "kernel-6.12").write_text("upstream")
         (upstream / "old.ko").touch()
-        _git(prebuilts, "init", "-q")
-        _git(prebuilts, "add", ".")
-        _git(
-            prebuilts, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "b"
-        )
         ours = tmp_path / "vendor" / "otium-kernel"
         ours.mkdir(parents=True)
         (ours / "kernel-6.12").write_text("ours")
@@ -134,12 +129,8 @@ class TestEmulatorKernelHook:
             capture_output=True,
             text=True,
         )
-        subprocess.run(  # noqa: S603
-            [str(HOOKS / "emulator/post-build.sh"), "sdk"], env=env, check=True
-        )
         # assert
         assert (build.returncode, build.stdout) == (9, "ourskernel-6.12\n")
-        assert _git(prebuilts, "status", "--porcelain", "--ignored") == ""
 
 
 class TestMobileDataHook:
