@@ -13,9 +13,12 @@ echo "$PWD $*" >> "$REPO_CALLS"
 
 
 def _fake_repo(top: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A synced Android tree, and a `repo` on PATH that notes its calls in top/calls."""
+    """A synced Android tree with Lineage's phone settings, and a `repo` on PATH that notes its calls in top/calls."""
     (top / ".repo" / "repo").mkdir(parents=True)
     (top / ".repo" / "repo" / "main.py").touch()
+    telephony = top / "vendor" / "lineage" / "config" / "telephony.mk"
+    telephony.parent.mkdir(parents=True)
+    telephony.touch()
     repo = top / "bin" / "repo"
     repo.parent.mkdir()
     repo.write_text(FAKE_REPO)

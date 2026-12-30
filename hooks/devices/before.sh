@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Builder hook: runs before each breakfast. $1 is the branch.
+set -euo pipefail
+# Mobile data on; hooks/emulator/before.sh says why it's done here
+sed -i 's/ro\.com\.android\.mobiledata=false/ro.com.android.mobiledata=true/' \
+    "$ANDROID_BUILD_TOP/vendor/lineage/config/telephony.mk"
 # Breakfast syncs the Pixels' kernel tree with its whole history, an 8 GB download for
 # kernel/common alone. repo remembers the depth it's given here, so that sync turns shallow.
-set -euo pipefail
 kernel=$ANDROID_BUILD_TOP/out-kernel/google/gs-6.1
 if [ ! -d "$kernel/.repo" ]; then
     # Reason: Lineage's build_kernel skips this part once .repo exists. Without its own copy of

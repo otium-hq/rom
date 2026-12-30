@@ -27,9 +27,6 @@ PRODUCT_COPY_FILES += \
     vendor/extra/bin/otium-setup-owner:$(TARGET_COPY_OUT_SYSTEM_EXT)/bin/otium-setup-owner \
     vendor/extra/init/otium-setup-owner.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/otium-setup-owner.rc
 
-# Mobile data is on from the first boot. Reason: Lineage turns it off, and an owner who leaves the house gets no messages
-PRODUCT_PRODUCT_PROPERTIES += ro.com.android.mobiledata=true
-
 # Gestures instead of three buttons. Android only applies this while the owner hasn't picked one
 PRODUCT_PRODUCT_PROPERTIES += ro.boot.vendor.overlay.theme=com.android.internal.systemui.navbar.gestural
 PRODUCT_PACKAGES += OtiumButtonsOverlay

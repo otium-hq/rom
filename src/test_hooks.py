@@ -140,3 +140,37 @@ class TestEmulatorKernelHook:
         # assert
         assert (build.returncode, build.stdout) == (9, "ourskernel-6.12\n")
         assert _git(prebuilts, "status", "--porcelain", "--ignored") == ""
+
+
+class TestMobileDataHook:
+    """before.sh flips Lineage's own line: the build refuses the same property twice."""
+
+    def test_mobile_data_is_on_in_the_emulator_and_on_phones(
+        self, tmp_path: Path
+    ) -> None:
+        """Both builds edit Lineage's line in place, and only that line."""
+        # arrange
+        telephony = tmp_path / "vendor" / "lineage" / "config" / "telephony.mk"
+        telephony.parent.mkdir(parents=True)
+        lineage = "PRODUCT_PRODUCT_PROPERTIES += \\\n    ro.com.android.mobiledata={}\n"
+        # Reason: the phones' hook also fetches a kernel tree; this repo stands in for that download
+        repo = tmp_path / "bin" / "repo"
+        repo.parent.mkdir()
+        repo.write_text("#!/usr/bin/env bash\n")
+        repo.chmod(0o755)
+        (tmp_path / "out-kernel" / "google" / "gs-6.1" / ".repo").mkdir(parents=True)
+        env = {
+            **os.environ,
+            "ANDROID_BUILD_TOP": str(tmp_path),
+            "PATH": f"{repo.parent}:{os.environ['PATH']}",
+        }
+        actual = []
+        # act
+        for hook in ["emulator/before.sh", "devices/before.sh"]:
+            telephony.write_text(lineage.format("false"))
+            subprocess.run(  # noqa: S603
+                [str(HOOKS / hook), "lineage-24.0"], env=env, check=True
+            )
+            actual.append(telephony.read_text())
+        # assert
+        assert actual == [lineage.format("true")] * 2
