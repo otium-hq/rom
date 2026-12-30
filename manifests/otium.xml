@@ -4,13 +4,13 @@
          Only settings/ has an Android.bp (openclaw-android CI checks it), so Soong builds just otium-settings. -->
     <remote name="otium-gh" fetch="https://github.com/otium-hq/" />
     <project path="vendor/otium-src/openclaw-android" name="openclaw-android" remote="otium-gh"
-             revision="refs/tags/rom-v0.4.0" />
+             revision="refs/tags/rom-v0.5.0" />
 
     <!-- Our launcher fork stands in for Lineage's Launcher3: OTIUM's name and rosette icon,
-         adaptive icon overrides, and the ask bar in the hotseat. -->
+         adaptive icon overrides, our home screen, and the ask bar that opens Mercury. -->
     <remove-project name="LineageOS/android_packages_apps_Launcher3" />
     <project path="packages/apps/Launcher3" name="launcher3" remote="otium-gh"
-             revision="refs/tags/v0.2.0" />
+             revision="refs/tags/v0.3.0" />
 
     <!-- Root, built into each device's kernel: hooks/devices/pre-build.sh links its kernel/ dir in -->
     <remote name="kernelsu-next" fetch="https://github.com/KernelSU-Next/" />
