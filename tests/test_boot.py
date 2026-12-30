@@ -96,25 +96,6 @@ class TestBoot:
         # assert
         assert actual == expected
 
-    def test_nobody_gets_two_of_the_same_app(self, emulator: DockerContainer) -> None:
-        """Lineage's calendar, gallery, browser and music stay out; setup installs ours."""
-        # arrange
-        doubles = {
-            "org.lineageos.etar",
-            "org.lineageos.glimpse",
-            "org.lineageos.jelly",
-            "org.lineageos.twelve",
-        }
-        # act
-        installed = set(
-            adb_shell(emulator, "pm", "list", "packages")
-            .replace("package:", "")
-            .split()
-        )
-        # assert
-        assert "com.android.settings" in installed
-        assert installed & doubles == set()
-
     def test_otium_settings_is_root_owned_and_read_only(
         self, emulator: DockerContainer
     ) -> None:

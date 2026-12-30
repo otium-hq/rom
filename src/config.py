@@ -29,6 +29,7 @@ class RomConfig(BaseModel):
     devices: list[str]
     keys_subject: str
     device_variant: str
+    ota_url: str
     variant: str
     with_gms: bool
     memory: str

@@ -1,0 +1,6 @@
+// The power button as on a Pixel: hold it for the assistant, with volume up for the power menu
+runtime_resource_overlay {
+    name: "OtiumButtonsOverlay",
+    theme: "ButtonsOtium",
+    product_specific: true,
+}

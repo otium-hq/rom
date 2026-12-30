@@ -10,6 +10,7 @@ local: &default
     devices: [shiba]                # the phones we build nightly, signed with our keys
     keys_subject: /O=OTIUM/CN=OTIUM OS  # our signing certs' subject, fixed once phones trust them
     device_variant: userdebug
+    ota_url: https://ota.otium.run/api  # where phones look for updates; the Updater adds /v2/devices/<device>/builds
     variant: eng
     with_gms: true                  # microG: GmsCore, GsfProxy, FakeStore, F-Droid (manifests/microg.xml)
     # Reason: Lineage 24's soong analysis passes 41.6 GB; RAM is capped so a build can't starve the

@@ -25,6 +25,7 @@ def device_command(config: Config) -> list[str]:
         "BUILD_TYPE": rom.device_variant,
         "INCLUDE_PROPRIETARY": "true",
         "CALL_MKA": "true",
+        "OTA_URL": rom.ota_url,
         # Reason: keys.mk's WITH_AVB ?= false would leave vbmeta unverified; a relocked phone needs it
         "WITH_AVB": "true",
         # Reason: each night adds a multi-GB zip per device; keep a few so the build host doesn't fill

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 5: the assistant. With none set, Android shows the power menu -->
+    <integer name="config_longPressOnPowerBehavior">5</integer>
+    <!-- 2: the power menu. Reason: Lineage has "mute" here, and then nothing would open the menu any more -->
+    <integer name="config_keyChordPowerVolumeUp">2</integer>
+</resources>

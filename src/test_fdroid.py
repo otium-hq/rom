@@ -57,8 +57,8 @@ def test_setup_gets_exactly_three_privileged_permissions() -> None:
     }
 
 
-def test_fdroid_owns_setups_updates() -> None:
-    """A preinstalled app has no installer on record, so F-Droid would ask before each setup update."""
+def test_setup_updates_quietly_and_may_change_the_language() -> None:
+    """Without the first line F-Droid asks before each setup update; without the second, picking a language crashes setup."""
     # arrange
     path = ETC / "sysconfig-run.otium.setup.xml"
     # act
@@ -66,4 +66,8 @@ def test_fdroid_owns_setups_updates() -> None:
     # assert
     actual = (root.tag, [(e.tag, e.attrib) for e in root])
     owner = {"package": "run.otium.setup", "installer": "org.fdroid.fdroid"}
-    assert actual == ("config", [("update-ownership", owner)])
+    language = {"package": "run.otium.setup"}
+    assert actual == (
+        "config",
+        [("update-ownership", owner), ("hidden-api-whitelisted-app", language)],
+    )
