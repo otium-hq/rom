@@ -95,7 +95,7 @@ keys:
       when: manual
       allow_failure: true
 
-# Reason: after the emulator tests, so they never wait on hours of Fairphone builds
+# Reason: after the emulator tests, so they never wait on hours of device builds
 devices:
   extends: .build-host
   stage: devices

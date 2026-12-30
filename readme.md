@@ -3,7 +3,7 @@
 ![](https://img.shields.io/gitlab/pipeline-status/otium-hq/rom?branch=main&logo=gitlab)
 ![](https://img.shields.io/badge/lineage-24.0-gray?logo=lineageos)
 
-> OTIUM OS: LineageOS 24 + microG + KernelSU-Next built into the kernel, so root survives every OTA. The Fairphone builds nightly; every other device on Lineage's latest branch that KernelSU-Next can root builds overnight, a few each night.
+> OTIUM OS: LineageOS 24 + microG + KernelSU-Next built into the kernel, so root survives every OTA. The Pixel 8 builds nightly, the Fairphones follow once it's done; every other device on Lineage's latest branch that KernelSU-Next can root builds overnight, a few each night.
 
 | dir | what |
 |---|---|
@@ -38,7 +38,7 @@ sequenceDiagram
     build_host ->> build_host: rom: the emulator image, Lineage 24 + microG + vendor/otium (test-keys)
     build_host ->> emulator: boot-test: boots, has the product layer, KernelSU-Next and microG
     build_host ->> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
-    build_host ->> build_host: devices: Pixel 8 (shiba) + FP5 + FP6, KernelSU-Next built into their kernels, signed with lineage-priv keys + AVB key
+    build_host ->> build_host: devices: Pixel 8 (shiba), KernelSU-Next built into its kernel, signed with lineage-priv keys + AVB key
     build_host ->> gitlab: release: factory image + OTA zip as generic packages
     build_host ->> ota_server: OTA zip + that device's builds JSON
     gitlab ->> github: mirror
@@ -53,7 +53,7 @@ sequenceDiagram
     participant lineage
     participant ota_server
 
-    gitlab ->> build_host: after the Fairphone nightly, until 08:00
+    gitlab ->> build_host: after the nightly, until 08:00
     build_host ->> lineage: lineage-build-targets: devices on the latest branch
     loop each device KernelSU-Next can root, oldest build first, until 08:00
         build_host ->> build_host: rom: Lineage + microG + vendor/otium, KernelSU-Next built into the kernel
