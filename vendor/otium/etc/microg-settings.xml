@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- microG's defaults, read before partner_gms's microg.xml; the owner can still change them in microG.
+     Location indoors comes from BeaconDB. Without a source microG asks for one on the lock screen. -->
+<map>
+    <string name="location_online_source">beacondb</string>
+</map>

@@ -44,3 +44,19 @@ class TestFirstStart:
         )
         # assert
         assert tuple(value.strip() for value in actual) == ("true", "2", "5", "2")
+
+    def test_microg_knows_where_to_look_up_a_location(
+        self, emulator: DockerContainer
+    ) -> None:
+        """Without a source, microG puts "Configuration required" on the lock screen."""
+        # arrange
+        settings = "content://com.google.android.gms.microg.settings/location"
+        source = "location_online_source"
+        # act
+        # Reason: su, since only microG's own apps may read its settings
+        actual = adb_shell(
+            emulator,
+            *("su", "0", "content", "query", "--uri", settings, "--projection", source),
+        )
+        # assert
+        assert actual == f"Row: 0 {source}=beacondb"
