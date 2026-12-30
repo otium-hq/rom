@@ -18,7 +18,11 @@ repo sync -q -c -j2 --no-tags --force-sync --retry-fetches=10 -m /recipe/manifes
 
 # KernelSU-Next, built in: its Kconfig defaults KSU to y once the driver is in the tree (GKI has kprobes)
 # Reason: full history, since its Kbuild stamps the version the manager checks from rev-list --count
-[ -d KernelSU-Next ] || git clone -q -b "$KSU_REF" https://github.com/KernelSU-Next/KernelSU-Next KernelSU-Next
+# A clone without this tag is from an older pin, or broke off halfway
+git -C KernelSU-Next checkout -q "$KSU_REF" || {
+  rm -rf KernelSU-Next
+  git clone -q -b "$KSU_REF" https://github.com/KernelSU-Next/KernelSU-Next KernelSU-Next
+}
 cd common
 ln -sfn ../../KernelSU-Next/kernel drivers/kernelsu
 # shellcheck disable=SC2016  # make's $(...), not the shell's

@@ -32,7 +32,12 @@ def cached(apk: ApkConfig, cache: Path) -> Path:
         response = urllib.request.urlopen(apk.url)  # noqa: S310  # nosec B310
         with response, partial.open("wb") as file:
             shutil.copyfileobj(response, file)
+        _check(apk, partial)
         partial.rename(path)
+    _check(apk, path)
+    return path
+
+
+def _check(apk: ApkConfig, path: Path) -> None:
     if sha256(path) != apk.sha256:
         raise ValueError(f"{apk.url} doesn't match its pinned sha256")
-    return path

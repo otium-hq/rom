@@ -8,12 +8,15 @@ cd /src
 if [ ! -d "$NDK" ]; then
   curl -fsSLo ndk.zip "https://dl.google.com/android/repository/$NDK-linux.zip"
   echo "$NDK_SHA1  ndk.zip" | sha1sum -c -
-  unzip -q ndk.zip && rm ndk.zip
+  # Reason: /src outlives a killed build, so nothing gets its final name before it's whole
+  rm -rf unzipped && unzip -q ndk.zip -d unzipped && rm ndk.zip
+  mv "unzipped/$NDK" "$NDK"
 fi
 tarball="node-$NODE_VERSION.tar.xz"
 if [ ! -f "$tarball" ]; then
-  curl -fsSLO "https://nodejs.org/dist/$NODE_VERSION/$tarball"
   curl -fsSLo "SHASUMS256-$NODE_VERSION.txt" "https://nodejs.org/dist/$NODE_VERSION/SHASUMS256.txt"
+  curl -fsSLo node.part "https://nodejs.org/dist/$NODE_VERSION/$tarball"
+  mv node.part "$tarball"
 fi
 grep " $tarball\$" "SHASUMS256-$NODE_VERSION.txt" | sha256sum -c -
 # Reason: a fresh tree each run, so last run's Android patch and objects never leak in
