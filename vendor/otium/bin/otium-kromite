@@ -15,12 +15,16 @@ settle() {
     while [ "$(stat -c %u "$home")" = 0 ]; do sleep 1; done
     owner=$(stat -c %u:%g "$home")
     umask 077
-    mkdir -p "$home/shared_prefs" "$home/app_chrome/Default"
+    # Reason: app_chrome comes last and whole, with one mv: after a power cut halfway the next boot starts over
+    new="$home/app_chrome.new"
+    rm -rf "$new"
+    mkdir -p "$home/shared_prefs" "$new/Default"
     cp "$2/first-run.xml" "$home/shared_prefs/${APP}_preferences.xml"
-    cp "$2/local-state.json" "$home/app_chrome/Local State"
-    cp "$2/preferences.json" "$home/app_chrome/Default/Preferences"
-    chown -R "$owner" "$home/shared_prefs" "$home/app_chrome"
+    cp "$2/local-state.json" "$new/Local State"
+    cp "$2/preferences.json" "$new/Default/Preferences"
+    chown -R "$owner" "$home/shared_prefs" "$new"
     restorecon -R "$home"
+    mv "$new" "$home/app_chrome"
 }
 
 settle "$1" "$2"

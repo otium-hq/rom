@@ -103,7 +103,18 @@ class TestSetupOwner:
         calls = phone.run("otium-setup-owner")
         # assert
         assert calls.count(SET_OWNER) == 3
-        assert calls[-2:] == [ALLOW_COVER, OPEN_SETUP]
+        assert calls[-1] == OPEN_SETUP
+
+    def test_a_power_cut_cannot_leave_setup_without_its_cover(
+        self, tmp_path: Path
+    ) -> None:
+        """Later boots stop at the owner check, so whatever comes after making the owner may never happen."""
+        # arrange
+        phone = FakePhone(tmp_path)
+        # act
+        calls = phone.run("otium-setup-owner")
+        # assert
+        assert calls.index(ALLOW_COVER) < calls.index(SET_OWNER)
 
     def test_leaves_a_phone_with_an_owner_alone(self, tmp_path: Path) -> None:
         """On every later boot setup neither pops up nor gets set again."""

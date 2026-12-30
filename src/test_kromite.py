@@ -22,12 +22,12 @@ def apps(tmp_path: Path) -> Path:
     return path
 
 
-def run(tmp_path: Path, apps: Path, installs: str = "") -> None:
-    """Runs the service; `installs` is an app that gets installed while it watches."""
+def run(tmp_path: Path, apps: Path, installs: str = "", restorecon: str = "") -> None:
+    """Runs the service; `installs` is an app that gets installed while it watches, `restorecon` what that command does."""
     stubs = {
         "inotifyd": f'[ -z "{installs}" ] || {{ mkdir -p {apps}/{installs}; printf "n\\t%s\\t%s\\n" {apps} {installs}; }}',
         "chown": "",
-        "restorecon": "",
+        "restorecon": restorecon,
     }
     fake = tmp_path / "bin"
     fake.mkdir(exist_ok=True)
@@ -37,7 +37,9 @@ def run(tmp_path: Path, apps: Path, installs: str = "") -> None:
     env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}"}
     # Reason: our own script
     subprocess.run(  # noqa: S603
-        ["/bin/sh", str(SCRIPT), str(apps), str(SETTINGS)], env=env, check=True
+        ["/bin/sh", str(SCRIPT), str(apps), str(SETTINGS)],
+        env=env,
+        check=not restorecon,
     )
 
 
@@ -84,3 +86,20 @@ def test_other_apps_are_left_alone(tmp_path: Path, apps: Path) -> None:
     run(tmp_path, apps, installs="org.example.app")
     # assert
     assert list((apps / "org.example.app").iterdir()) == []
+
+
+def test_a_power_cut_halfway_is_made_up_for(tmp_path: Path, apps: Path) -> None:
+    """Half-written settings look like a browser in use, and belong to root: it couldn't start, ever."""
+    # arrange
+    run(tmp_path, apps, installs=PACKAGE, restorecon="kill $PPID")
+    assert not (apps / PACKAGE / "app_chrome").exists()
+    # act
+    run(tmp_path, apps)
+    # assert
+    profile = apps / PACKAGE / "app_chrome"
+    assert (profile / "Default" / "Preferences").exists()
+    assert (profile / "Local State").exists()
+    assert sorted(p.name for p in (apps / PACKAGE).iterdir()) == [
+        "app_chrome",
+        "shared_prefs",
+    ]

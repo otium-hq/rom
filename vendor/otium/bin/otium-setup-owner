@@ -8,6 +8,10 @@ TRIES=60 # 2 s apart
 [ "$(getprop ro.boot.otium.owner)" = none ] && exit 0
 case "$(cmd device_policy list-owners)" in *,DeviceOwner*) exit 0 ;; esac
 
+# Reason: lets setup cover an app while it signs it in. First, since a phone with an owner stops above at its next boot;
+# without it setup must still open
+cmd appops set run.otium.setup SYSTEM_ALERT_WINDOW allow || log -p e -t otium-setup-owner "setup can't cover other apps"
+
 # Reason: Android refuses until it has counted the accounts, some seconds after boot
 n=1
 until out=$(cmd device_policy set-device-owner run.otium.setup/.AdminReceiver 2>&1); do
@@ -19,6 +23,4 @@ until out=$(cmd device_policy set-device-owner run.otium.setup/.AdminReceiver 2>
     sleep 2
 done
 log -t otium-setup-owner "setup is the device owner after $n tries"
-# Reason: lets setup cover an app while it signs it in. Without it setup must still open: there's no second chance
-cmd appops set run.otium.setup SYSTEM_ALERT_WINDOW allow || log -p e -t otium-setup-owner "setup can't cover other apps"
 am start -n run.otium.setup/.MainActivity
