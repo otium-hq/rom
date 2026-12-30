@@ -109,6 +109,8 @@ def builder_command(config: Config) -> list[str]:
         "INCLUDE_PROPRIETARY": "false",
         # Reason: the emulator isn't flashable, so hooks/emulator/pre-build.sh builds its image instead of bacon
         "CALL_MKA": "false",
+        # Reason: an eng build leaves out the locks on Android's hidden calls, so an app could pass here and crash on a phone
+        "ENABLE_HIDDENAPI_FLAGS": "true",
     }
     return docker_run(config, mounts, env)
 
