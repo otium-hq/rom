@@ -1,4 +1,7 @@
 {
+  "browser": {
+    "enabled_labs_experiments": ["AllowExternalIntentRequests@1"]
+  },
   "kromite": {
     "allow_cleartext_http": true
   },

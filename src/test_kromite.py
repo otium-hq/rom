@@ -59,10 +59,12 @@ def test_a_newly_installed_browser_gets_our_settings(
     )
     # Reason: on by default, it overrules the time zone above and tells every site the owner reads English
     assert preferences["profile"]["discretion_mode"]["enabled"] is False
-    assert (
-        json.loads((profile / "Local State").read_text())["dns_over_https"]["mode"]
-        == "off"
-    )
+    state = json.loads((profile / "Local State").read_text())
+    assert state["dns_over_https"]["mode"] == "off"
+    # Reason: off by default, and then a tapped email, text or map link does nothing at all
+    assert state["browser"]["enabled_labs_experiments"] == [
+        "AllowExternalIntentRequests@1"
+    ]
     first_run = apps / PACKAGE / "shared_prefs" / f"{PACKAGE}_preferences.xml"
     assert 'name="first_run_flow" value="true"' in first_run.read_text()
 
