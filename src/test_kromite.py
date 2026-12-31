@@ -70,9 +70,10 @@ def test_a_newly_installed_browser_gets_our_settings(
     assert preferences["profile"]["discretion_mode"]["enabled"] is False
     state = json.loads((profile / "Local State").read_text())
     assert state["dns_over_https"]["mode"] == "off"
-    # Reason: off by default, and then a tapped email, text or map link does nothing at all
+    # Reason: off by default, and then a tapped email, text or map link does nothing at all, and neither does a new passkey
     assert state["browser"]["enabled_labs_experiments"] == [
-        "AllowExternalIntentRequests@1"
+        "AllowExternalIntentRequests@1",
+        "WebAuthenticationAndroidPasskey@1",
     ]
     first_run = apps / PACKAGE / "shared_prefs" / f"{PACKAGE}_preferences.xml"
     assert 'name="first_run_flow" value="true"' in first_run.read_text()
