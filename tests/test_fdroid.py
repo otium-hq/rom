@@ -2,9 +2,10 @@ import re
 import time
 from typing import Final
 
+import pytest
 from testcontainers.core.container import DockerContainer
 
-from src.config import Config
+from src.config import ROOT, Config
 from tests.conftest import adb_shell
 
 # Reason: the script waits for Android's account check, ~6 s after boot_completed, and may retry for 2 min
@@ -28,6 +29,26 @@ class TestFdroid:
         assert actual == (
             "/system_ext/priv-app/OtiumSetup/OtiumSetup.apk",
             config.setup.sha256,
+        )
+
+    @pytest.mark.parametrize(
+        ("module", "app"),
+        [("OtiumSetup", "run.otium.setup"), ("OtiumMercury", "run.otium.mercury")],
+    )
+    def test_the_build_file_names_the_apps_optional_libraries(
+        self, emulator: DockerContainer, module: str, app: str
+    ) -> None:
+        """Only a real phone's build compares them with the APK, an hour later, and stops when they differ."""
+        # arrange
+        build = (ROOT / "setup" / "Android.bp").read_text()
+        entry = build.split(f'name: "{module}"')[1].split("\n}")[0]
+        # act
+        dump = adb_shell(emulator, "dumpsys", "package", app)
+        # assert
+        wanted = re.findall(r"usesOptionalLibraries:((?:\n {6}\S+)+)", dump)
+        assert (
+            re.findall(r'^ {8}"(.+)",$', entry, re.MULTILINE)
+            == " ".join(wanted).split()
         )
 
     def test_setup_holds_its_privileged_permissions(

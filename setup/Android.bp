@@ -8,7 +8,7 @@ android_app_import {
     preprocessed: true,
     privileged: true,
     system_ext_specific: true,
-    // Reason: Soong checks these against the APK's manifest and preopts it with them
+    // Reason: a phone's build checks these against the APK's manifest and preopts it with them
     optional_uses_libs: [
         "androidx.window.extensions",
         "androidx.window.sidecar",
@@ -22,4 +22,8 @@ android_app_import {
     // Reason: as above, so our store can update it
     preprocessed: true,
     system_ext_specific: true,
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
 }
