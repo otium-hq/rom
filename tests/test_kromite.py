@@ -20,8 +20,10 @@ NUMBER: Final = "5550123"
 # The link fills the whole page, so a tap anywhere hits it
 PAGE: Final = (
     f"<a href=sms:{NUMBER} style=position:fixed;inset:0>text us</a>"
-    "<script>fetch('/zone/'+Intl.DateTimeFormat().resolvedOptions().timeZone"
-    "+'?'+navigator.language)</script>"
+    # Reason: a tap before the page is drawn gets lost, so it reports in after its first frame
+    "<script>onload=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>"
+    "fetch('/zone/'+Intl.DateTimeFormat().resolvedOptions().timeZone"
+    "+'?'+navigator.language)))</script>"
 )
 # A web server on the phone: writes down what's asked for, always answers with PAGE
 # Reason: it reads the headers to the empty line, or closing would reset the connection and the answer gets lost
