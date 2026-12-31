@@ -1,6 +1,6 @@
 {
   "browser": {
-    "enabled_labs_experiments": ["AllowExternalIntentRequests@1"]
+    "enabled_labs_experiments": ["AllowExternalIntentRequests@1", "WebAuthenticationAndroidPasskey@1"]
   },
   "kromite": {
     "allow_cleartext_http": true
