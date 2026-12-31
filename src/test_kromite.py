@@ -12,6 +12,8 @@ from src.config import ROOT
 SCRIPT = ROOT / "vendor" / "otium" / "bin" / "otium-kromite"
 SETTINGS = ROOT / "vendor" / "otium" / "etc" / "kromite"
 PACKAGE = "org.askanen.kromite"
+LABEL_OF_ALL = "u:object_r:system_data_file:s0"
+LABEL = "u:object_r:app_data_file:s0:c200,c256,c512,c768"
 
 
 @pytest.fixture
@@ -22,12 +24,19 @@ def apps(tmp_path: Path) -> Path:
     return path
 
 
-def run(tmp_path: Path, apps: Path, installs: str = "", restorecon: str = "") -> None:
-    """Runs the service; `installs` is an app that gets installed while it watches, `restorecon` what that command does."""
+def run(tmp_path: Path, apps: Path, installs: str = "", chcon: str = "") -> None:
+    """Runs the service; `installs` is an app that gets installed while it watches, `chcon` what that command does."""
     stubs = {
         "inotifyd": f'[ -z "{installs}" ] || {{ mkdir -p {apps}/{installs}; printf "n\\t%s\\t%s\\n" {apps} {installs}; }}',
         "chown": "",
-        "restorecon": restorecon,
+        # Reason: Android labels a new app's folder last, so the first look still finds the label of /data/data
+        "stat": f"""case "$2" in
+%C) if [ -e {tmp_path}/looked ]; then echo {LABEL}; else touch {tmp_path}/looked; echo {LABEL_OF_ALL}; fi ;;
+*) echo 10200:10200 ;;
+esac""",
+        # Reason: it only knows apps on PackageManager's list, which is written after the folder is made
+        "restorecon": "exit 1",
+        "chcon": chcon or f'echo "$@" >> {tmp_path}/labelled',
     }
     fake = tmp_path / "bin"
     fake.mkdir(exist_ok=True)
@@ -39,7 +48,7 @@ def run(tmp_path: Path, apps: Path, installs: str = "", restorecon: str = "") ->
     subprocess.run(  # noqa: S603
         ["/bin/sh", str(SCRIPT), str(apps), str(SETTINGS)],
         env=env,
-        check=not restorecon,
+        check=not chcon,
     )
 
 
@@ -67,6 +76,11 @@ def test_a_newly_installed_browser_gets_our_settings(
     ]
     first_run = apps / PACKAGE / "shared_prefs" / f"{PACKAGE}_preferences.xml"
     assert 'name="first_run_flow" value="true"' in first_run.read_text()
+    # Reason: with any other label the browser can't save a thing
+    home = apps / PACKAGE
+    assert (tmp_path / "labelled").read_text() == (
+        f"-R {LABEL} {home}/shared_prefs {home}/app_chrome.new\n"
+    )
 
 
 def test_a_browser_in_use_is_left_alone(tmp_path: Path, apps: Path) -> None:
@@ -93,7 +107,7 @@ def test_other_apps_are_left_alone(tmp_path: Path, apps: Path) -> None:
 def test_a_power_cut_halfway_is_made_up_for(tmp_path: Path, apps: Path) -> None:
     """Half-written settings look like a browser in use, and belong to root: it couldn't start, ever."""
     # arrange
-    run(tmp_path, apps, installs=PACKAGE, restorecon="kill $PPID")
+    run(tmp_path, apps, installs=PACKAGE, chcon="kill $PPID")
     assert not (apps / PACKAGE / "app_chrome").exists()
     # act
     run(tmp_path, apps)

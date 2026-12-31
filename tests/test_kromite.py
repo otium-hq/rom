@@ -95,7 +95,8 @@ class TestKromite:
         )
         assert messages, "the phone has no messages app"
         # act
-        adb_shell(emulator, "input", "tap", "500", "1000")
+        size = re.findall(r"(\d+)x(\d+)", adb_shell(emulator, "wm", "size"))[-1]
+        adb_shell(emulator, "input", "tap", *(str(int(side) // 2) for side in size))
         # assert
         deadline = time.monotonic() + LINK_TIMEOUT_S
         while NUMBER not in (shown := digits_shown(emulator, messages)):

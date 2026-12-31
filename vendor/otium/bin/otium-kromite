@@ -11,8 +11,9 @@ settle() {
     home="$1/$APP"
     # Reason: a browser that was opened once has app_chrome; never write over the owner's own
     if [ ! -d "$home" ] || [ -e "$home/app_chrome" ]; then return 0; fi
-    # Reason: Android makes the folder first and hands it to the app a moment later
-    while [ "$(stat -c %u "$home")" = 0 ]; do sleep 1; done
+    # Reason: Android makes the folder, hands it to the app, and puts the app's own label on it last. Ours get the same one by
+    # hand: restorecon only knows apps on PackageManager's list, which is written even later
+    while label=$(stat -c %C "$home") && [ "${label%:s0}" != "$label" ]; do sleep 0.1; done
     owner=$(stat -c %u:%g "$home")
     umask 077
     # Reason: app_chrome comes last and whole, with one mv: after a power cut halfway the next boot starts over
@@ -23,7 +24,7 @@ settle() {
     cp "$2/local-state.json" "$new/Local State"
     cp "$2/preferences.json" "$new/Default/Preferences"
     chown -R "$owner" "$home/shared_prefs" "$new"
-    restorecon -R "$home"
+    chcon -R "$label" "$home/shared_prefs" "$new"
     mv "$new" "$home/app_chrome"
 }
 
