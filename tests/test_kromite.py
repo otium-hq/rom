@@ -48,7 +48,8 @@ def texts_shown(emulator: DockerContainer, app: str) -> list[str]:
     xml = adb_shell(
         emulator, f"uiautomator dump {window} >/dev/null 2>&1; cat {window} || true"
     )
-    return re.findall(rf'text="([^"]*)"[^>]*package="{re.escape(app)}"', xml)
+    shown = re.finditer(rf'text="([^"]*)"[^>]*package="{re.escape(app)}"', xml)
+    return [str(match[1]) for match in shown]
 
 
 @pytest.fixture(scope="class")
