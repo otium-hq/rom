@@ -12,3 +12,7 @@ installer=$ANDROID_BUILD_TOP/frameworks/base/services/core/java/com/android/serv
 sed -i '/ sendOnPackageInstalled(mContext, statusReceiver, sessionId,$/{n;s/isInstallerDeviceOwnerOrAffiliatedProfileOwner()/false/}' "$installer"
 grep -q '^ *false, userId,$' "$installer" ||
     { echo "Android moved the line that shows a notice per installed app: $installer" >&2; exit 1; }
+# A tapped phone number opens our phone app without asking which one.
+# Reason: Lineage's stays for emergency calls until setup has ours, so it only stops offering itself for links. A boot test
+# notices when this line no longer finds them
+sed -i '/action\.VIEW" \/>$/{N;/action\.DIAL"/s/.*\n//}' "$ANDROID_BUILD_TOP/packages/apps/Dialer/AndroidManifest.xml"

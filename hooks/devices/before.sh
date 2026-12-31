@@ -9,6 +9,8 @@ installer=$ANDROID_BUILD_TOP/frameworks/base/services/core/java/com/android/serv
 sed -i '/ sendOnPackageInstalled(mContext, statusReceiver, sessionId,$/{n;s/isInstallerDeviceOwnerOrAffiliatedProfileOwner()/false/}' "$installer"
 grep -q '^ *false, userId,$' "$installer" ||
     { echo "Android moved the line that shows a notice per installed app: $installer" >&2; exit 1; }
+# Number links are for our phone app; hooks/emulator/before.sh says why
+sed -i '/action\.VIEW" \/>$/{N;/action\.DIAL"/s/.*\n//}' "$ANDROID_BUILD_TOP/packages/apps/Dialer/AndroidManifest.xml"
 # Breakfast syncs the Pixels' kernel tree with its whole history, an 8 GB download for
 # kernel/common alone. repo remembers the depth it's given here, so that sync turns shallow.
 kernel=$ANDROID_BUILD_TOP/out-kernel/google/gs-6.1

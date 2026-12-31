@@ -8,6 +8,8 @@ from src.test_hooks import _hook
 
 INSTALLER = "frameworks/base/services/core/java/com/android/server/pm/PackageInstallerSession.java"
 TELEPHONY = "vendor/lineage/config/telephony.mk"
+DIALER = "packages/apps/Dialer/AndroidManifest.xml"
+VIEW = '                <action android:name="android.intent.action.VIEW" />\n'
 # Reason: upstream's own lines. The method also decides who may install without asking, and that has to stay
 UPSTREAM = {
     TELEPHONY: "PRODUCT_PRODUCT_PROPERTIES += \\\n    ro.com.android.mobiledata=false\n",
@@ -16,6 +18,17 @@ UPSTREAM = {
                             isInstallerDeviceOwnerOrAffiliatedProfileOwner(), userId,
                             packageName, returnCode, isPreapproval, message, extras);
         if (isInstallerDeviceOwnerOrAffiliatedProfileOwner()) {
+""",
+    DIALER: f"""\
+            <intent-filter>
+{VIEW}                <action android:name="android.intent.action.DIAL" />
+
+                <data android:scheme="tel" />
+            </intent-filter>
+            <intent-filter>
+{VIEW}
+                <data android:mimeType="vnd.android.cursor.dir/calls" />
+            </intent-filter>
 """,
 }
 
@@ -31,10 +44,10 @@ def _sources(top: Path) -> None:
 class TestSourceEdits:
     """before.sh changes upstream's own lines, for the emulator and for phones."""
 
-    def test_mobile_data_is_on_and_installs_are_quiet(
+    def test_mobile_data_is_on_installs_are_quiet_and_number_links_are_ours(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hook: str
     ) -> None:
-        """Only those two lines change, also when it runs again for the next phone."""
+        """Only those three lines change, also when it runs again for the next phone."""
         # arrange
         _sources(tmp_path)
         _no_download(tmp_path, monkeypatch)
@@ -46,8 +59,9 @@ class TestSourceEdits:
         quiet = UPSTREAM[INSTALLER].replace(
             "isInstallerDeviceOwnerOrAffiliatedProfileOwner(), userId", "false, userId"
         )
-        actual = [(tmp_path / name).read_text() for name in (TELEPHONY, INSTALLER)]
-        assert actual == [data, quiet]
+        ours = UPSTREAM[DIALER].replace(VIEW, "", 1)
+        actual = [(tmp_path / name).read_text() for name in UPSTREAM]
+        assert actual == [data, quiet, ours]
 
     def test_the_build_stops_when_android_moved_the_line(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, hook: str

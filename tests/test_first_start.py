@@ -27,6 +27,21 @@ class TestFirstStart:
         assert "com.android.settings" in installed
         assert installed & doubles == set()
 
+    def test_a_tapped_number_never_asks_for_lineages_phone_app(
+        self, emulator: DockerContainer
+    ) -> None:
+        """It leaves number links to ours, but still dials: until setup has ours, emergency calls need it."""
+        # arrange
+        query = ("cmd", "package", "query-activities", "--brief", "-d", "tel:5550100")
+        # act
+        offered = {
+            action: "com.android.dialer/"
+            in adb_shell(emulator, *query, "-a", f"android.intent.action.{action}")
+            for action in ("VIEW", "DIAL")
+        }
+        # assert
+        assert offered == {"VIEW": False, "DIAL": True}
+
     def test_the_phone_works_like_one_from_the_first_boot(
         self, emulator: DockerContainer
     ) -> None:
