@@ -115,8 +115,8 @@ class TestKromite:
     ) -> None:
         """Nobody looks for "Kromite"; setup's list calls it the same."""
         # arrange
-        set_language = ("cmd", "locale", "set-app-locales", HOME, "--locales")
-        adb_shell(emulator, *set_language, language)
+        # Reason: the whole phone's, as people do it. The home screen keeps an app's name until that changes
+        adb_shell(emulator, "cmd", "locale", "set-device-locale", language)
         # act
         adb_shell(emulator, "input", "keyevent", "KEYCODE_HOME")
         # assert
