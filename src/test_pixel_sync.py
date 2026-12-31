@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from src.test_hooks import _hook
+from src.test_source_edits import _sources
 
 KERNEL = "out-kernel/google/gs-6.1"
 FAKE_REPO = """#!/usr/bin/env bash
@@ -13,12 +14,10 @@ echo "$PWD $*" >> "$REPO_CALLS"
 
 
 def _fake_repo(top: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A synced Android tree with Lineage's phone settings, and a `repo` on PATH that notes its calls in top/calls."""
+    """A synced Android tree with the files before.sh edits, and a `repo` on PATH that notes its calls in top/calls."""
     (top / ".repo" / "repo").mkdir(parents=True)
     (top / ".repo" / "repo" / "main.py").touch()
-    telephony = top / "vendor" / "lineage" / "config" / "telephony.mk"
-    telephony.parent.mkdir(parents=True)
-    telephony.touch()
+    _sources(top)
     repo = top / "bin" / "repo"
     repo.parent.mkdir()
     repo.write_text(FAKE_REPO)

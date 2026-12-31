@@ -6,3 +6,9 @@ set -euo pipefail
 # builder resets vendor/lineage on every run. hooks/devices/before.sh does the same
 sed -i 's/ro\.com\.android\.mobiledata=false/ro.com.android.mobiledata=true/' \
     "$ANDROID_BUILD_TOP/vendor/lineage/config/telephony.mk"
+# No "Installed by your admin" for each app setup brings: they'd be the first thing a new owner sees.
+# Reason: Android has no switch for it. Who may install without asking is decided elsewhere and stays
+installer=$ANDROID_BUILD_TOP/frameworks/base/services/core/java/com/android/server/pm/PackageInstallerSession.java
+sed -i '/ sendOnPackageInstalled(mContext, statusReceiver, sessionId,$/{n;s/isInstallerDeviceOwnerOrAffiliatedProfileOwner()/false/}' "$installer"
+grep -q '^ *false, userId,$' "$installer" ||
+    { echo "Android moved the line that shows a notice per installed app: $installer" >&2; exit 1; }
