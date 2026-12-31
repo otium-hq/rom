@@ -11,6 +11,7 @@ from tests.conftest import adb_shell
 from tests.e2e.phone import install_apk
 
 APP: Final = "org.askanen.kromite"
+HOME: Final = "com.android.launcher3"
 ZONE: Final = "America/Chicago"
 # Reason: its first start unpacks 400 MB on a software-rendered emulator
 FIRST_START_TIMEOUT_S: Final = 120
@@ -40,15 +41,14 @@ def put(emulator: DockerContainer, name: str, text: str) -> None:
     assert result.exit_code == 0, result.output
 
 
-def digits_shown(emulator: DockerContainer, app: str) -> str:
-    """Every digit `app` has on the screen, however it spaces a number."""
+def texts_shown(emulator: DockerContainer, app: str) -> list[str]:
+    """Every text `app` has on the screen."""
     window = f"{DIR}/window.xml"
     # Reason: a dump fails while the screen still moves; the caller asks again
     xml = adb_shell(
         emulator, f"uiautomator dump {window} >/dev/null 2>&1; cat {window} || true"
     )
-    texts = re.findall(rf'text="([^"]*)"[^>]*package="{re.escape(app)}"', xml)
-    return re.sub(r"\D", "", "".join(texts))
+    return re.findall(rf'text="([^"]*)"[^>]*package="{re.escape(app)}"', xml)
 
 
 @pytest.fixture(scope="class")
@@ -99,6 +99,29 @@ class TestKromite:
         adb_shell(emulator, "input", "tap", *(str(int(side) // 2) for side in size))
         # assert
         deadline = time.monotonic() + LINK_TIMEOUT_S
-        while NUMBER not in (shown := digits_shown(emulator, messages)):
+        # Reason: digits only, however the app spaces a number
+        while NUMBER not in re.sub(
+            r"\D", "", "".join(shown := texts_shown(emulator, messages))
+        ):
             assert time.monotonic() < deadline, f"{messages} shows {shown!r}"
             time.sleep(1)
+
+    @pytest.mark.usefixtures("seen")
+    @pytest.mark.parametrize(
+        ("language", "name"), [("en-US", "Browser"), ("es-ES", "Navegador")]
+    )
+    def test_its_icon_has_the_name_people_know(
+        self, emulator: DockerContainer, language: str, name: str
+    ) -> None:
+        """Nobody looks for "Kromite"; setup's list calls it the same."""
+        # arrange
+        set_language = ("cmd", "locale", "set-app-locales", HOME, "--locales")
+        adb_shell(emulator, *set_language, language)
+        # act
+        adb_shell(emulator, "input", "keyevent", "KEYCODE_HOME")
+        # assert
+        deadline = time.monotonic() + LINK_TIMEOUT_S
+        while name not in (shown := texts_shown(emulator, HOME)):
+            assert time.monotonic() < deadline, f"the home screen shows {shown}"
+            time.sleep(1)
+        assert "Kromite" not in shown
