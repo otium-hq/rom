@@ -2,11 +2,13 @@
 # Keeps the push apps on Doze's user allowlist, so they keep background network and exact alarms.
 # Reason: sysconfig allow-in-power-save only covers system apps (DeviceIdleController resolves it
 # with MATCH_SYSTEM_ONLY), and these come from F-Droid whenever the user installs them.
-# Also lets Photos (Immich) delete pictures without Android asking about each one.
+# Also lets Photos (Immich) delete pictures without Android asking about each one, and takes the gallery's icon away once
+# Photos is there. Reason: what somebody deletes in the gallery stays at home. It still opens pictures for other apps.
 set -eu
 
 LIST=/system_ext/etc/otium/power-save-packages
 PHOTOS=app.alextran.immich
+GALLERY=org.fossify.gallery
 
 allowlist() {
     listed=$(cmd deviceidle whitelist)
@@ -20,6 +22,9 @@ allowlist() {
     done <"$LIST"
     if pm path "$PHOTOS" >/dev/null 2>&1; then
         cmd appops set "$PHOTOS" MANAGE_MEDIA allow
+        if pm path "$GALLERY" >/dev/null 2>&1; then
+            pm disable "$GALLERY/$GALLERY.activities.SplashActivity.Green"
+        fi
     fi
 }
 
