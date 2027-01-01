@@ -10,7 +10,7 @@
          adaptive icon overrides, our home screen, and the ask bar that opens Mercury. -->
     <remove-project name="LineageOS/android_packages_apps_Launcher3" />
     <project path="packages/apps/Launcher3" name="launcher3" remote="otium-gh"
-             revision="refs/tags/v0.4.0" />
+             revision="refs/tags/v0.4.1" />
 
     <!-- Root, built into each device's kernel: hooks/devices/pre-build.sh links its kernel/ dir in -->
     <remote name="kernelsu-next" fetch="https://github.com/KernelSU-Next/" />
