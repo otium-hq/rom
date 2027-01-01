@@ -29,10 +29,10 @@ local: &default
     ndk_sha1: 5107f898313790e449e87eee2183d9a20602dee9
     android_api: 35                 # minimum API the binary targets
     arches: [x86_64, arm64]         # the emulator, the Fairphones
-  setup:                            # setup's APK as our store publishes it, version 121
+  setup:                            # setup's APK as our store publishes it, version 143
     # Reason: the store keeps one file per app, so bump the sha256 with every setup release we ship
     url: https://fdroid.otium.run/repo/run.otium.setup.apk
-    sha256: 4c24bb13a464e0aea088fbe48aea267dae40ef481911a8d8b308221fcea52aa5
+    sha256: ce921bd395b7149cc57461fa3ead91358a834d79a7e64e1db8285dd4e6359502
   mercury:                          # the assistant behind the power button, from our store like setup; version 27
     url: https://fdroid.otium.run/repo/run.otium.mercury.apk
     sha256: 60ca151d1de9423696d4485ad72d1ebbe960ae887976bdf96e43dc2b1f3aa097
