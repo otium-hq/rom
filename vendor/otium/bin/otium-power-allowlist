@@ -2,9 +2,11 @@
 # Keeps the push apps on Doze's user allowlist, so they keep background network and exact alarms.
 # Reason: sysconfig allow-in-power-save only covers system apps (DeviceIdleController resolves it
 # with MATCH_SYSTEM_ONLY), and these come from F-Droid whenever the user installs them.
+# Also lets Photos (Immich) delete pictures without Android asking about each one.
 set -eu
 
 LIST=/system_ext/etc/otium/power-save-packages
+PHOTOS=app.alextran.immich
 
 allowlist() {
     listed=$(cmd deviceidle whitelist)
@@ -16,6 +18,9 @@ allowlist() {
             cmd deviceidle whitelist "+$pkg"
         fi
     done <"$LIST"
+    if pm path "$PHOTOS" >/dev/null 2>&1; then
+        cmd appops set "$PHOTOS" MANAGE_MEDIA allow
+    fi
 }
 
 allowlist
