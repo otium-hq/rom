@@ -29,7 +29,6 @@ sequenceDiagram
     participant gitlab
     participant build_host
     participant emulator
-    participant ota_server
     participant github
 
     gitlab ->> build_host: nightly pipeline (shell runner)
@@ -40,7 +39,6 @@ sequenceDiagram
     build_host ->> emulator: e2e-push: real apps get pushes through ntfy, Synapse, GreenMail and Home Assistant, the first of each in deep Doze
     build_host ->> build_host: devices: Pixel 8 (shiba), KernelSU-Next built into its kernel, signed with lineage-priv keys + AVB key
     build_host ->> gitlab: release: factory image + OTA zip as generic packages
-    build_host ->> ota_server: OTA zip + that device's builds JSON
     gitlab ->> github: mirror
 ```
 
@@ -69,16 +67,22 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant updater
+    participant us
+    participant build_host
     participant ota_server
+    participant updater
 
+    us ->> build_host: publish this zip, by hand, once it has passed its tests
+    build_host ->> ota_server: the zip first, then the device's list: this build and the one before
     updater ->> ota_server: GET https://ota.otium.run/api/v2/devices/FP5/builds
-    ota_server -->> updater: 200 [{datetime, type, version, files: [{url, sha256, size}]}]
-    updater ->> ota_server: GET the zip (newer datetime than the phone's build only)
+    ota_server -->> updater: 200 [{datetime, type, version, files: [{filename, url, sha256, size, os_sdk_level, os_patch_level, ota_property_files}]}]
+    updater ->> ota_server: GET the zip (newer datetime than the phone's build only), in ranges
     updater ->> updater: verify against the release key, install to the other slot, reboot
 ```
 
-> ota_server: platform's static files on S3 + CloudFront (ADR §26); they answer 200 directly, the Updater doesn't follow redirects
+> ota_server: platform's static files on S3 + CloudFront (ADR §26); they answer the list with 200 directly, the Updater doesn't follow redirects there <br>
+> a list without `filename` doesn't parse, and a build without `os_sdk_level` counts as older than the phone: either way it says there's no update <br>
+> `type` is the phone's `ro.lineage.releasetype`, `datetime` its `ro.build.date.utc`; the rest is in the zip's `META-INF/com/android/metadata`
 
 ## Root
 
