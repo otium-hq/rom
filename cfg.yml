@@ -29,13 +29,13 @@ local: &default
     ndk_sha1: 5107f898313790e449e87eee2183d9a20602dee9
     android_api: 35                 # minimum API the binary targets
     arches: [x86_64, arm64]         # the emulator, the Fairphones
-  setup:                            # setup's APK as our store publishes it, version 107
+  setup:                            # setup's APK as our store publishes it, version 116
     # Reason: the store keeps one file per app, so bump the sha256 with every setup release we ship
     url: https://fdroid.otium.run/repo/run.otium.setup.apk
-    sha256: 39dc35d3b995154abdf12c20007f53b8a110b4dfc875d7c811169de35c0504b7
-  mercury:                          # the assistant behind the power button, from our store like setup; version 5
+    sha256: 2d36c5e5a170eaed6be05d67b7773f16548c1ee53e47605d1ad2040a529ab93c
+  mercury:                          # the assistant behind the power button, from our store like setup; version 23
     url: https://fdroid.otium.run/repo/run.otium.mercury.apk
-    sha256: 3a0824f61a671390623c036d1395fa50b8f06329ee0140f72e361ce527c0bcec
+    sha256: f798e4bbb1328b8d52aecd1457538f6058c7a2f2443ea24e3da8a6d6818cd203
   emulator:
     boot_timeout_s: 900             # a first boot (no snapshot) takes ~7 min on the build host
   e2e: &e2e                         # push e2e: real distributor and apps against throwaway ntfy and Synapse
