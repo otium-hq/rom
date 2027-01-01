@@ -33,9 +33,9 @@ local: &default
     # Reason: the store keeps one file per app, so bump the sha256 with every setup release we ship
     url: https://fdroid.otium.run/repo/run.otium.setup.apk
     sha256: 4c24bb13a464e0aea088fbe48aea267dae40ef481911a8d8b308221fcea52aa5
-  mercury:                          # the assistant behind the power button, from our store like setup; version 23
+  mercury:                          # the assistant behind the power button, from our store like setup; version 27
     url: https://fdroid.otium.run/repo/run.otium.mercury.apk
-    sha256: f798e4bbb1328b8d52aecd1457538f6058c7a2f2443ea24e3da8a6d6818cd203
+    sha256: 60ca151d1de9423696d4485ad72d1ebbe960ae887976bdf96e43dc2b1f3aa097
   emulator:
     boot_timeout_s: 900             # a first boot (no snapshot) takes ~7 min on the build host
   e2e: &e2e                         # push e2e: real distributor and apps against throwaway ntfy and Synapse
