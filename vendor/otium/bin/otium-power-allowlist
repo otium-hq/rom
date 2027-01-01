@@ -4,11 +4,15 @@
 # with MATCH_SYSTEM_ONLY), and these come from F-Droid whenever the user installs them.
 # Also lets Photos (Immich) delete pictures without Android asking about each one, and takes the gallery's icon away while
 # Photos is there. Reason: what somebody deletes in the gallery stays at home. It still opens pictures for other apps.
+# And keeps Lineage's messages app from offering itself for a tapped sms: link once ours has the role. Reason: until then it's
+# the one that gets the texts, so it stays on the phone.
 set -eu
 
 LIST=/system_ext/etc/otium/power-save-packages
 PHOTOS=app.alextran.immich
 GALLERY=org.fossify.gallery
+MESSAGES=org.fossify.messages
+LINEAGES_LINKS=com.android.messaging/.ui.conversation.LaunchConversationActivity
 
 allowlist() {
     listed=$(cmd deviceidle whitelist)
@@ -28,6 +32,12 @@ allowlist() {
     fi
     if pm path "$GALLERY" >/dev/null 2>&1; then
         pm "$icon" "$GALLERY/$GALLERY.activities.SplashActivity.Green"
+    fi
+    # Reason: the role, not just the app. Without this activity Lineage's can't have the role, and nobody would get the texts
+    if [ "$(cmd role get-role-holders android.app.role.SMS)" = "$MESSAGES" ]; then
+        pm disable "$LINEAGES_LINKS"
+    else
+        pm default-state "$LINEAGES_LINKS"
     fi
 }
 
