@@ -2,6 +2,8 @@
 
 // Lineage's apps that OTIUM has its own for, so nobody gets two: first-boot wizard (setup), calendar and
 // gallery (Fossify), music (a plugin), browser (setup installs ours).
+// Dialer stays, though we have Fossify Phone. Reason: it rings after a restart, before the PIN, when Fossify
+// Phone can't start yet.
 // Reason: Lineage's makefiles add them after common.mk inherits vendor/extra/product.mk, so
 // they can't be filtered out of PRODUCT_PACKAGES from here; an override stops their install instead.
 // A phony module's overrides are ignored (phony emits no make override entry), so this is a
